@@ -74,6 +74,8 @@ fun SettingsScreen(viewModel: AgentViewModel) {
     var systemSpeed by remember { mutableFloatStateOf(savedConfig.systemVoiceSpeed) }
     var maxSteps by remember { mutableFloatStateOf(savedConfig.maxSteps.toFloat()) }
     var overlayEnabled by remember { mutableStateOf(savedConfig.overlayEnabled) }
+    var wakeWordEnabled by remember { mutableStateOf(savedConfig.wakeWordEnabled) }
+    var picovoiceAccessKey by remember { mutableStateOf(savedConfig.picovoiceAccessKey) }
     var savedBanner by remember { mutableStateOf(false) }
 
     LaunchedEffect(savedConfig) {
@@ -92,6 +94,8 @@ fun SettingsScreen(viewModel: AgentViewModel) {
         systemSpeed = savedConfig.systemVoiceSpeed
         maxSteps = savedConfig.maxSteps.toFloat()
         overlayEnabled = savedConfig.overlayEnabled
+        wakeWordEnabled = savedConfig.wakeWordEnabled
+        picovoiceAccessKey = savedConfig.picovoiceAccessKey
     }
 
     fun currentDraftConfig() = AgentConfig(
@@ -109,7 +113,9 @@ fun SettingsScreen(viewModel: AgentViewModel) {
         systemVoicePitch = systemPitch,
         systemVoiceSpeed = systemSpeed,
         maxSteps = maxSteps.toInt(),
-        overlayEnabled = overlayEnabled
+        overlayEnabled = overlayEnabled,
+        wakeWordEnabled = wakeWordEnabled,
+        picovoiceAccessKey = picovoiceAccessKey
     )
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
@@ -402,6 +408,39 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     value = maxSteps,
                     onValueChange = { maxSteps = it },
                     valueRange = 3f..25f
+                )
+            }
+
+            CyberSectionCard("[06] LOCAL_WAKE_WORD") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Enable ‘Hey Jarvis’ wake phrase", style = MaterialTheme.typography.bodySmall)
+                    Switch(checked = wakeWordEnabled, onCheckedChange = { wakeWordEnabled = it })
+                }
+                Text(
+                    "Optional, off by default. Wake detection runs on-device with Picovoice Porcupine. " +
+                        "Say ‘Hey Jarvis’, wait for ‘Yes, Boss?’, then speak the command. Android's speech recognizer handles that command and may use network processing. " +
+                        "Start Jarvis from the main screen to keep the foreground microphone service active.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = picovoiceAccessKey,
+                    onValueChange = { picovoiceAccessKey = it },
+                    label = { Text("Picovoice AccessKey") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    shape = CyberSmallShape,
+                    colors = fieldColors,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "Get an AccessKey from console.picovoice.ai. It is stored in this app's local preferences; do not share it.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 

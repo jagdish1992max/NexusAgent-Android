@@ -221,6 +221,10 @@ class VoiceManager(private val context: Context) : TextToSpeech.OnInitListener {
         _voiceError.value = null
     }
 
+    fun setError(message: String?) {
+        _voiceError.value = message
+    }
+
     fun speak(text: String, config: AgentConfig, onDone: (() -> Unit)? = null) {
         val clean = text.trim()
         if (clean.isBlank()) {

@@ -9,6 +9,7 @@ Download the latest APK from [GitHub Releases](https://github.com/jagdish1992max
 ## Features
 
 - English, Hindi, and Hinglish voice input with continuous Jarvis listening while its foreground notification is active.
+- Optional local “Jarvis” wake-word detection with Picovoice Porcupine. Say “Jarvis,” wait for the spoken acknowledgement, then give the command.
 - Multi-step tasks using Google Gemini or an OpenAI-compatible endpoint such as a local Ollama server.
 - Optional accessibility control to inspect visible UI and interact with apps.
 - Built-in app launching, web search, YouTube and Maps shortcuts, battery/time checks, flashlight, volume, alarms, clipboard, and saved memories.
@@ -18,9 +19,9 @@ Download the latest APK from [GitHub Releases](https://github.com/jagdish1992max
 ## First-time setup
 
 1. Install and open NexusAgent.
-2. In **Config**, enter your own Gemini API key, or configure an OpenAI-compatible server. The app does not include a shared API key.
+2. In **Config**, enter your own Gemini API key, or configure an OpenAI-compatible server. The app does not include a shared AI key. If you want the optional wake phrase, add your own Picovoice AccessKey and enable it in **Config**.
 3. In **Modules / Setup**, grant only the permissions and services you plan to use. Accessibility permission enables reading and controlling visible app screens. Overlay permission enables the floating orb.
-4. Grant microphone and notification permission, then start Jarvis from the main screen. Its ongoing notification shows that background listening is active. Say “stop Jarvis” or use the notification Stop button to end the loop.
+4. Grant microphone and notification permission, then start Jarvis from the main screen. Its ongoing notification shows that background listening is active. With wake-word mode enabled, say “Jarvis,” wait for “Yes, Boss?”, then give your command. Say “stop Jarvis” or use the notification Stop button to end the loop.
 5. For calls and messages, review the recipient and content in the app and choose **Approve** or **Reject**. The SMS and WhatsApp tools open drafts; you make the final send action yourself.
 
 Android may restrict background microphone use or sideloaded accessibility services. Keep the ongoing notification enabled and follow the Android prompts shown on your device.
@@ -30,6 +31,7 @@ Android may restrict background microphone use or sideloaded accessibility servi
 - Your Gemini/OpenAI-compatible API key is saved in the app's local preferences. It is not included in this repository. Preferences are stored in the app's private storage, but this build does not encrypt them.
 - Prompts and tool results are sent to the AI provider configured in Settings. If you ask NexusAgent to inspect the screen, visible screen text and supported screenshots can be included in that request.
 - Voice recognition uses Android's selected speech-recognition service; that service may process audio according to its own privacy policy.
+- The optional wake-word detector checks audio on-device. After the wake phrase, Android's selected speech recognizer handles the command and may process it online. Wake-word mode requires a Picovoice AccessKey, which is stored in app preferences and is not included in this repository.
 - Accessibility access can read visible screen content and perform UI actions across apps. Enable it only if you understand and accept that access.
 - Microphone use is shown by Android's foreground-service notification. Stop Jarvis when you do not want it listening.
 

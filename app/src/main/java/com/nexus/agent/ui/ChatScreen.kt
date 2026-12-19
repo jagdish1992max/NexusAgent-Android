@@ -108,6 +108,7 @@ fun ChatScreen(
     val voiceError by viewModel.voiceError.collectAsState()
     val ttsStatus by viewModel.ttsStatus.collectAsState()
     val jarvisLoopActive by viewModel.jarvisLoopActive.collectAsState()
+    val wakeWordListening by viewModel.wakeWordListening.collectAsState()
     val pendingApproval by viewModel.pendingActionApproval.collectAsState()
     val orbActive by viewModel.orbActive.collectAsState()
     val accessibilityOk by viewModel.accessibilityConnected.collectAsState()
@@ -141,7 +142,7 @@ fun ChatScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "// NEXUS_OS v1.5",
+                            text = "// NEXUS_OS v1.6",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
@@ -201,11 +202,13 @@ fun ChatScreen(
                 item(key = "jarvis_hero_hud") {
                     JarvisCoreHudPanel(
                         isListening = isListening,
+                        wakeWordListening = wakeWordListening,
                         isRunning = isRunning,
                         isSpeaking = !ttsStatus.isNullOrBlank(),
                         jarvisLoopActive = jarvisLoopActive,
                         compact = messages.size > 2,
                         telemetryText = when {
+                            wakeWordListening -> "> LOCAL WAKE WORD ARMED // SAY ‘HEY JARVIS’"
                             isListening && partialVoice.isNotBlank() -> "> \"$partialVoice\""
                             isListening -> "> LISTENING // BOLIYE BOSS..."
                             !ttsStatus.isNullOrBlank() -> "> ${ttsStatus.orEmpty().uppercase()}"
@@ -214,7 +217,7 @@ fun ChatScreen(
                             jarvisLoopActive -> "> JARVIS LOOP ARMED // READY"
                             else -> "> TAP CORE ORB TO ENGAGE JARVIS"
                         },
-                        hasError = !voiceError.isNullOrBlank() && !isListening && !isRunning,
+                        hasError = !voiceError.isNullOrBlank() && !isListening && !wakeWordListening && !isRunning,
                         onCoreTap = {
                             if (isRunning) {
                                 viewModel.stopCurrentTask()
@@ -427,6 +430,7 @@ fun ChatScreen(
 @Composable
 private fun JarvisCoreHudPanel(
     isListening: Boolean,
+    wakeWordListening: Boolean,
     isRunning: Boolean,
     isSpeaking: Boolean,
     jarvisLoopActive: Boolean,
@@ -459,6 +463,7 @@ private fun JarvisCoreHudPanel(
 
     val coreColor = when {
         isListening -> NeonMagenta
+        wakeWordListening -> NeonCyan
         isRunning -> NeonAmber
         isSpeaking -> NeonMatrix
         jarvisLoopActive -> NeonCyan

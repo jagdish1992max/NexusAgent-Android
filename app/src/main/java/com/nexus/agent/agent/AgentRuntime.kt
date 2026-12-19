@@ -12,6 +12,7 @@ import com.nexus.agent.service.AgentForegroundService
 import com.nexus.agent.service.FloatingOverlayService
 import com.nexus.agent.ui.ChatMessageItem
 import com.nexus.agent.voice.VoiceManager
+import com.nexus.agent.voice.WakeWordManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -44,6 +45,7 @@ class AgentRuntime private constructor(private val appContext: Context) {
     val toolRegistry = ToolRegistry(appContext, settingsStore)
     val agentEngine = AgentEngine(appContext, settingsStore, toolRegistry)
     val voiceManager = VoiceManager(appContext)
+    private val wakeWordManager = WakeWordManager(appContext)
 
     val config: StateFlow<AgentConfig> = settingsStore.configFlow
         .stateIn(scope, SharingStarted.Eagerly, AgentConfig())
@@ -59,6 +61,9 @@ class AgentRuntime private constructor(private val appContext: Context) {
     val partialVoiceText = voiceManager.partialText
     val voiceError = voiceManager.voiceError
     val ttsStatus = voiceManager.ttsStatus
+
+    private val _wakeWordListening = MutableStateFlow(false)
+    val wakeWordListening = _wakeWordListening.asStateFlow()
 
     private val _messages = MutableStateFlow<List<ChatMessageItem>>(emptyList())
     val messages = _messages.asStateFlow()
@@ -182,7 +187,7 @@ class AgentRuntime private constructor(private val appContext: Context) {
                             scope.launch {
                                 delay(350L)
                                 if (_jarvisLoopActive.value && !_isRunning.value) {
-                                    startVoiceListeningInternal(loopMode = true)
+                                    startListeningForNextTurn()
                                 }
                             }
                         }
@@ -190,7 +195,7 @@ class AgentRuntime private constructor(private val appContext: Context) {
                 } else if (shouldContinueLoop) {
                     delay(350L)
                     if (_jarvisLoopActive.value && !_isRunning.value) {
-                        startVoiceListeningInternal(loopMode = true)
+                        startListeningForNextTurn()
                     }
                 }
             } catch (e: Exception) {
@@ -204,7 +209,7 @@ class AgentRuntime private constructor(private val appContext: Context) {
                     scope.launch {
                         delay(700L)
                         if (_jarvisLoopActive.value && !_isRunning.value) {
-                            startVoiceListeningInternal(loopMode = true)
+                            startListeningForNextTurn()
                         }
                     }
                 }
@@ -226,13 +231,16 @@ class AgentRuntime private constructor(private val appContext: Context) {
         consecutiveVoiceRetries = 0
         voiceManager.stopSpeaking()
         if (continuousLoop) AgentForegroundService.startJarvis(appContext)
-        startVoiceListeningInternal(loopMode = continuousLoop)
+        if (continuousLoop) startListeningForNextTurn()
+        else startVoiceListeningInternal(loopMode = false)
     }
 
     fun toggleVoiceInput(continuousLoop: Boolean = _jarvisLoopActive.value) {
         if (isListening.value || _jarvisLoopActive.value) {
             _jarvisLoopActive.value = false
             voiceManager.stopListening()
+            stopWakeWordListening()
+            AgentForegroundService.stopJarvis(appContext)
         } else {
             startJarvisMode(continuousLoop = continuousLoop)
         }
@@ -242,10 +250,60 @@ class AgentRuntime private constructor(private val appContext: Context) {
         _jarvisLoopActive.value = enabled
         if (!enabled) {
             voiceManager.stopListening()
+            stopWakeWordListening()
             AgentForegroundService.stopJarvis(appContext)
         } else if (!_isRunning.value && !isListening.value) {
             startJarvisMode(continuousLoop = true)
         }
+    }
+
+    private fun startListeningForNextTurn(
+        wakeWordEnabled: Boolean = config.value.wakeWordEnabled,
+        accessKey: String = config.value.picovoiceAccessKey
+    ) {
+        if (!_jarvisLoopActive.value || _isRunning.value) return
+        if (wakeWordEnabled) startWakeWordListening(accessKey)
+        else startVoiceListeningInternal(loopMode = true)
+    }
+
+    private fun startWakeWordListening(accessKey: String = config.value.picovoiceAccessKey) {
+        voiceManager.stopListening()
+        val error = wakeWordManager.start(accessKey, {
+            scope.launch {
+                if (!_jarvisLoopActive.value) return@launch
+                _wakeWordListening.value = false
+                wakeWordManager.stop()
+                val listenForCommand = { startVoiceListeningInternal(loopMode = true) }
+                if (config.value.voiceOutputEnabled) {
+                    voiceManager.speak("Yes, Boss?", config.value) { listenForCommand() }
+                } else {
+                    listenForCommand()
+                }
+            }
+        }, onError = { message ->
+            scope.launch {
+                if (_jarvisLoopActive.value) {
+                    stopWakeWordListening()
+                    voiceManager.setError("Wake word stopped: $message")
+                    _jarvisLoopActive.value = false
+                    AgentForegroundService.stopJarvis(appContext)
+                }
+            }
+        })
+        if (error == null) {
+            _wakeWordListening.value = true
+            voiceManager.clearError()
+        } else {
+            _wakeWordListening.value = false
+            voiceManager.setError(error)
+            _jarvisLoopActive.value = false
+            AgentForegroundService.stopJarvis(appContext)
+        }
+    }
+
+    private fun stopWakeWordListening() {
+        wakeWordManager.stop()
+        _wakeWordListening.value = false
     }
 
     private fun startVoiceListeningInternal(loopMode: Boolean) {
@@ -266,16 +324,18 @@ class AgentRuntime private constructor(private val appContext: Context) {
                     scope.launch {
                         delay((450L * (1 shl (consecutiveVoiceRetries - 1).coerceAtMost(3))).coerceAtMost(3600L))
                         if (_jarvisLoopActive.value && !_isRunning.value) {
-                            startVoiceListeningInternal(loopMode = true)
+                            startListeningForNextTurn()
                         }
                     }
                 } else if (loopMode && errorCode == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
                     _jarvisLoopActive.value = false
+                    stopWakeWordListening()
                     AgentForegroundService.stopJarvis(appContext)
                 }
             },
             onNeedSystemDialogFallback = {
                 _jarvisLoopActive.value = false
+                stopWakeWordListening()
                 AgentForegroundService.stopJarvis(appContext)
                 dialogFallbackHandler?.invoke()
             },
@@ -286,6 +346,7 @@ class AgentRuntime private constructor(private val appContext: Context) {
     fun stopAll() {
         _jarvisLoopActive.value = false
         voiceManager.stopListening()
+        stopWakeWordListening()
         voiceManager.stopSpeaking()
         AgentForegroundService.stopJarvis(appContext)
         activeJob?.cancel()
@@ -334,7 +395,14 @@ class AgentRuntime private constructor(private val appContext: Context) {
 
     fun saveConfig(updated: AgentConfig) {
         scope.launch {
+            val wakeSettingChanged = config.value.wakeWordEnabled != updated.wakeWordEnabled ||
+                config.value.picovoiceAccessKey != updated.picovoiceAccessKey
             settingsStore.saveConfig(updated)
+            if (wakeSettingChanged && _jarvisLoopActive.value && !_isRunning.value) {
+                voiceManager.stopListening()
+                stopWakeWordListening()
+                startListeningForNextTurn(updated.wakeWordEnabled, updated.picovoiceAccessKey)
+            }
         }
     }
 

@@ -12,8 +12,8 @@ android {
         applicationId = "com.nexus.agent"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.5.0"
+        versionCode = 7
+        versionName = "1.6.0"
     }
 
     val ciKeystore = file("nexus-ci.jks")
@@ -75,6 +75,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.okhttp)
+    implementation(libs.picovoice.porcupine.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.org.json)

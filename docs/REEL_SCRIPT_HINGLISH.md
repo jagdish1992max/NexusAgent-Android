@@ -9,7 +9,7 @@
 | 0:17–0:29 | Highlight `AgentRuntime`, `AgentEngine`, and a short task trace. | “Step two: agent ka brain. User command AI ko jaati hai; agent decide karta hai next action kya ho, tool chalata hai, result dekhta hai, aur kaam poora hone tak loop karta hai.” |
 | 0:29–0:41 | Show accessibility settings, then screen UI IDs and a controlled tap. | “Step three: phone se interaction. Android Accessibility Service se Jarvis visible screen samajh sakta hai, text type kar sakta hai, aur buttons tap kar sakta hai—permission dene ke baad.” |
 | 0:41–0:52 | Settings screen with API key field blurred; show provider selector. | “Step four: AI connection. Gemini primary option hai; local Ollama ya doosra OpenAI-compatible server bhi set kar sakte ho. Apni API key khud add karni hoti hai—video mein key kabhi mat dikhana.” |
-| 0:52–1:04 | Show mic, partial transcript, Jarvis voice response. | “Step five: voice. Hindi, English, ya Hinglish mein bolo; Jarvis command samajhta hai, result bolkar sunata hai, aur continuous mode mein agle command ke liye phir sunta hai.” |
+| 0:52–1:04 | Show Settings wake-word switch, say “Jarvis,” wait for the acknowledgement, then speak. | “Step five: optional ‘Jarvis’ wake phrase. Wake-word detection device par hoti hai. Jarvis reply kare, tab command bolo; us command ko Android speech-recognition service process karti hai.” |
 | 1:04–1:16 | Show foreground notification and switch to another app while orb remains. | “Step six: background mode. Jarvis active ho to Android notification dikhata hai. Notification se ya ‘Stop Jarvis’ bolkar listening band kar sakte ho.” |
 | 1:16–1:29 | Demo call confirmation card, then reject; show SMS draft with message. | “Step seven: communication par safety check. Call, SMS draft, ya WhatsApp draft kholne se pehle recipient aur message review karke approve ya reject karo. SMS aur WhatsApp message send karne ke liye final tap tumhara hai.” |
 | 1:29–1:41 | Show GitHub Actions green checks and APK artifact. | “Step eight: build aur verification. GitHub Actions code ke unit tests chalata hai, Android APK assemble karta hai, aur build artifact upload karta hai.” |
@@ -21,6 +21,7 @@
 - `IDEA → ANDROID APP → AGENT LOOP → PHONE TOOLS → VOICE → APK`
 - Blur API keys, phone numbers, contact names, notifications, and any personal screen content.
 - Keep the Android microphone/foreground-service indicator visible during the background-listening shot.
+- The wake phrase needs a Picovoice AccessKey. Blur it in settings. Wait for Jarvis's “Yes, Boss?” acknowledgement before speaking the demo command.
 - Show a rejection once in the confirmation demo, so viewers understand that approval is optional.
 
 ## Reel caption

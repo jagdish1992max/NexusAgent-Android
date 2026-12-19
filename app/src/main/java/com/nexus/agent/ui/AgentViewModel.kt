@@ -32,6 +32,7 @@ class AgentViewModel(application: Application) : AndroidViewModel(application) {
     val liveStatus = runtime.liveStatus
     val liveSteps = runtime.liveSteps
     val jarvisLoopActive = runtime.jarvisLoopActive
+    val wakeWordListening = runtime.wakeWordListening
     val pendingActionApproval = runtime.pendingActionApproval
     val orbActive = runtime.orbActive
     val availableModels = runtime.availableModels

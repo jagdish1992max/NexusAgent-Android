@@ -56,7 +56,9 @@ data class AgentConfig(
     val systemVoicePitch: Float = 0.88f,
     val systemVoiceSpeed: Float = 1.0f,
     val maxSteps: Int = 12,
-    val overlayEnabled: Boolean = true
+    val overlayEnabled: Boolean = true,
+    val wakeWordEnabled: Boolean = false,
+    val picovoiceAccessKey: String = ""
 )
 
 class SettingsStore(private val context: Context) {
@@ -77,6 +79,8 @@ class SettingsStore(private val context: Context) {
         val SYSTEM_VOICE_SPEED = floatPreferencesKey("system_voice_speed")
         val MAX_STEPS = intPreferencesKey("max_steps")
         val OVERLAY_ENABLED = booleanPreferencesKey("overlay_enabled")
+        val WAKE_WORD_ENABLED = booleanPreferencesKey("wake_word_enabled")
+        val PICOVOICE_ACCESS_KEY = stringPreferencesKey("picovoice_access_key")
         val MEMORIES_JSON = stringPreferencesKey("memories_json")
     }
 
@@ -113,7 +117,9 @@ class SettingsStore(private val context: Context) {
             systemVoicePitch = (prefs[Keys.SYSTEM_VOICE_PITCH] ?: 0.88f).coerceIn(0.6f, 1.4f),
             systemVoiceSpeed = (prefs[Keys.SYSTEM_VOICE_SPEED] ?: 1.0f).coerceIn(0.7f, 1.5f),
             maxSteps = (prefs[Keys.MAX_STEPS] ?: 12).coerceIn(3, 30),
-            overlayEnabled = prefs[Keys.OVERLAY_ENABLED] ?: true
+            overlayEnabled = prefs[Keys.OVERLAY_ENABLED] ?: true,
+            wakeWordEnabled = prefs[Keys.WAKE_WORD_ENABLED] ?: false,
+            picovoiceAccessKey = prefs[Keys.PICOVOICE_ACCESS_KEY] ?: ""
         )
     }
 
@@ -141,6 +147,8 @@ class SettingsStore(private val context: Context) {
             prefs[Keys.SYSTEM_VOICE_SPEED] = config.systemVoiceSpeed.coerceIn(0.7f, 1.5f)
             prefs[Keys.MAX_STEPS] = config.maxSteps.coerceIn(3, 30)
             prefs[Keys.OVERLAY_ENABLED] = config.overlayEnabled
+            prefs[Keys.WAKE_WORD_ENABLED] = config.wakeWordEnabled
+            prefs[Keys.PICOVOICE_ACCESS_KEY] = config.picovoiceAccessKey.trim()
         }
     }
 
