@@ -148,7 +148,7 @@ fun ChatScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "// NEXUS_OS v1.7",
+                            text = "// NEXUS_OS v1.8",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,

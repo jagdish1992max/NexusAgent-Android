@@ -318,7 +318,16 @@ class VoiceManager(private val context: Context) : TextToSpeech.OnInitListener {
             return
         }
         val locale = Locale.forLanguageTag(config.voiceLanguage)
-        tts?.language = locale
+        val languageAvailability = tts?.setLanguage(locale) ?: TextToSpeech.LANG_NOT_SUPPORTED
+        if (languageAvailability == TextToSpeech.LANG_NOT_SUPPORTED ||
+            languageAvailability == TextToSpeech.LANG_MISSING_DATA
+        ) {
+            _voiceError.value = "System TTS voice for ${config.voiceLanguage} is not installed. Choose another locale or install its voice in Android settings."
+            _ttsStatus.value = null
+            onDone?.invoke()
+            return
+        }
+        _voiceError.value = null
         tts?.setPitch(config.systemVoicePitch)
         tts?.setSpeechRate(config.systemVoiceSpeed)
         pickPreferredMaleVoice(locale)?.let { voice ->

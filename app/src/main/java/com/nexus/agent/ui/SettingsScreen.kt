@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -47,6 +49,7 @@ import com.nexus.agent.data.AgentConfig
 import com.nexus.agent.data.AiMode
 import com.nexus.agent.data.GEMINI_VOICE_PRESETS
 import com.nexus.agent.data.VoiceEngine
+import com.nexus.agent.data.VOICE_LANGUAGE_OPTIONS
 import com.nexus.agent.ui.theme.CyberCardShape
 import com.nexus.agent.ui.theme.CyberGridBackground
 import com.nexus.agent.ui.theme.CyberGridLine
@@ -77,6 +80,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
     var localApiKey by remember { mutableStateOf(savedConfig.localApiKey) }
     var voiceOutput by remember { mutableStateOf(savedConfig.voiceOutputEnabled) }
     var voiceLang by remember { mutableStateOf(savedConfig.voiceLanguage) }
+    var voiceLanguageMenuExpanded by remember { mutableStateOf(false) }
     var voiceEngine by remember { mutableStateOf(savedConfig.voiceEngine) }
     var geminiTtsModel by remember { mutableStateOf(savedConfig.geminiTtsModel) }
     var geminiVoiceName by remember { mutableStateOf(savedConfig.geminiVoiceName) }
@@ -380,14 +384,45 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     valueRange = 0.75f..1.4f
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(shape = CyberSmallShape, onClick = { voiceLang = "en-IN" }) {
-                        Text(if (voiceLang == "en-IN") "✓ English (IN)" else "English (IN)")
+                Text("Speech input and spoken replies", style = MaterialTheme.typography.bodySmall)
+                androidx.compose.foundation.layout.Box {
+                    OutlinedButton(
+                        shape = CyberSmallShape,
+                        onClick = { voiceLanguageMenuExpanded = true }
+                    ) {
+                        val selectedLanguage = VOICE_LANGUAGE_OPTIONS.firstOrNull { it.tag == voiceLang }
+                        Text(selectedLanguage?.label ?: "Custom locale ($voiceLang)")
                     }
-                    OutlinedButton(shape = CyberSmallShape, onClick = { voiceLang = "hi-IN" }) {
-                        Text(if (voiceLang == "hi-IN") "✓ Hindi (IN)" else "Hindi (IN)")
+                    DropdownMenu(
+                        expanded = voiceLanguageMenuExpanded,
+                        onDismissRequest = { voiceLanguageMenuExpanded = false }
+                    ) {
+                        VOICE_LANGUAGE_OPTIONS.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text("${if (voiceLang == option.tag) "✓ " else ""}${option.label}") },
+                                onClick = {
+                                    voiceLang = option.tag
+                                    voiceLanguageMenuExpanded = false
+                                }
+                            )
+                        }
                     }
                 }
+                OutlinedTextField(
+                    value = voiceLang,
+                    onValueChange = { voiceLang = it.trim() },
+                    label = { Text("Custom locale (BCP-47)") },
+                    placeholder = { Text("Example: fr-CA, es-MX, ta-IN") },
+                    singleLine = true,
+                    shape = CyberSmallShape,
+                    colors = fieldColors,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "Speech recognition and TTS depend on the language support installed in Android's selected providers. The AI reply follows this language unless you ask for another.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(

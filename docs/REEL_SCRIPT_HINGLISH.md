@@ -8,7 +8,7 @@
 | 0:07–0:17 | Show project folders and Kotlin files in the editor. | “Step one: Android app ka base banaya Kotlin aur Jetpack Compose mein. Chat screen, settings, tools setup, aur voice controls—sab app ke andar.” |
 | 0:17–0:29 | Highlight `AgentRuntime`, `AgentEngine`, and a short task trace. | “Step two: agent ka brain. User command AI ko jaati hai; agent decide karta hai next action kya ho, tool chalata hai, result dekhta hai, aur kaam poora hone tak loop karta hai.” |
 | 0:29–0:41 | Show accessibility settings, then screen UI IDs and a controlled tap. | “Step three: phone se interaction. Android Accessibility Service se Jarvis visible screen samajh sakta hai, text type kar sakta hai, aur buttons tap kar sakta hai—permission dene ke baad.” |
-| 0:41–0:52 | Settings screen with API key field blurred; show provider selector. | “Step four: AI connection. Gemini primary option hai; local Ollama ya doosra OpenAI-compatible server bhi set kar sakte ho. Apni API key khud add karni hoti hai—video mein key kabhi mat dikhana.” |
+| 0:41–0:52 | Settings screen with API key blurred; show provider and speech-locale selector. | “Step four: AI aur language. Gemini ya local server choose karo, aur 34 speech locales mein se apni language select karo. Apni API key khud add karni hoti hai—video mein key kabhi mat dikhana.” |
 | 0:52–1:04 | Show Settings wake-word switch, custom `.ppn` import, say the selected phrase, wait for the acknowledgement, then speak. | “Step five: optional local wake phrase. Built-in Jarvis use karo ya Picovoice Console se apna phrase model bana ke import karo. Wake match device par hota hai; uske baad Android speech service command sunta hai.” |
 | 1:04–1:16 | Show foreground notification and switch to another app while orb remains. | “Step six: background mode. Jarvis active ho to Android notification dikhata hai. Notification se ya ‘Stop Jarvis’ bolkar listening band kar sakte ho.” |
 | 1:16–1:29 | Demo call confirmation card, then reject; show SMS draft with message. | “Step seven: communication par safety check. Call, SMS draft, ya WhatsApp draft kholne se pehle recipient aur message review karke approve ya reject karo. SMS aur WhatsApp message send karne ke liye final tap tumhara hai.” |
@@ -22,6 +22,7 @@
 - Blur API keys, phone numbers, contact names, notifications, and any personal screen content.
 - Keep the Android microphone/foreground-service indicator visible during the background-listening shot.
 - Wake detection needs a Picovoice AccessKey. Blur it in settings. A custom phrase also needs its Android `.ppn` model. Wait for Jarvis's “Yes, Boss?” acknowledgement before speaking the demo command.
+- Speech language selection controls the Android recognition/TTS locale and the AI response-language instruction. Actual speech support depends on the installed Android provider.
 - v1.7.0 is distributed as a GitHub APK. Do not call this a Google Play release: the Play readiness document lists the Accessibility API blocker and required redesign.
 - Show a rejection once in the confirmation demo, so viewers understand that approval is optional.
 

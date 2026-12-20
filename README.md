@@ -8,7 +8,7 @@ Download the latest APK from [GitHub Releases](https://github.com/jagdish1992max
 
 ## Features
 
-- English, Hindi, and Hinglish voice input with continuous Jarvis listening while its foreground notification is active.
+- 34 common speech locales plus a custom BCP-47 locale tag. AI replies follow the selected locale; recognition and system TTS support depends on the Android providers installed on the device.
 - Optional local wake-word detection with Picovoice Porcupine. Use built-in “Jarvis” or import a custom Android `.ppn` model. Say the phrase, wait for the spoken acknowledgement, then give the command.
 - Multi-step tasks using Google Gemini or an OpenAI-compatible endpoint such as a local Ollama server.
 - Optional accessibility control to inspect visible UI and interact with apps.
@@ -20,7 +20,7 @@ Download the latest APK from [GitHub Releases](https://github.com/jagdish1992max
 ## First-time setup
 
 1. Install and open NexusAgent.
-2. In **Config**, enter your own Gemini API key, or configure an OpenAI-compatible server. The app does not include a shared AI key. For wake detection, add your own Picovoice AccessKey and enable it. To use a custom phrase, create an Android `.ppn` model in Picovoice Console and import it in Config.
+2. In **Config**, enter your own Gemini API key, or configure an OpenAI-compatible server. The app does not include a shared AI key. Select a speech locale from the list or enter a BCP-47 tag. For wake detection, add your own Picovoice AccessKey and enable it. To use a custom phrase, create an Android `.ppn` model in Picovoice Console and import it in Config.
 3. In **Modules / Setup**, grant only the permissions and services you plan to use. Accessibility permission enables reading and controlling visible app screens. Overlay permission enables the floating orb.
 4. Grant microphone and notification permission, then start Jarvis from the main screen. Its ongoing notification shows that background listening is active. With wake-word mode enabled, say “Jarvis,” wait for “Yes, Boss?”, then give your command. Say “stop Jarvis” or use the notification Stop button to end the loop.
 5. For calls and messages, review the recipient and content in the app and choose **Approve** or **Reject**. The SMS and WhatsApp tools open drafts; you make the final send action yourself.
@@ -32,6 +32,7 @@ Android and some device makers may restrict background microphone use. Keep the 
 - Your Gemini/OpenAI-compatible API key is saved in the app's local preferences. It is not included in this repository. Preferences are stored in the app's private storage, but this build does not encrypt them.
 - Prompts and tool results are sent to the AI provider configured in Settings. If you ask NexusAgent to inspect the screen, visible screen text and supported screenshots can be included in that request.
 - Voice recognition uses Android's selected speech-recognition service; that service may process audio according to its own privacy policy.
+- Selecting a speech locale does not install a speech or TTS voice. Recognition/TTS availability depends on the Android provider and its installed language packs. AI language output also depends on the configured AI provider.
 - The optional wake-word detector checks audio on-device. After the wake phrase, Android's selected speech recognizer handles the command and may process it online. Wake-word mode requires a Picovoice AccessKey, which is stored in app preferences and is not included in this repository.
 - Imported Porcupine `.ppn` files are copied into NexusAgent's private app storage and used for local wake matching.
 - Accessibility access can read visible screen content and perform UI actions across apps. Enable it only if you understand and accept that access.
@@ -50,7 +51,7 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The `bu
 
 ## Project walkthrough and reel script
 
-See [`docs/REEL_SCRIPT_HINGLISH.md`](docs/REEL_SCRIPT_HINGLISH.md) for the build-in-public reel script and [`docs/RELEASE_NOTES_v1.7.0.md`](docs/RELEASE_NOTES_v1.7.0.md) for this update.
+See [`docs/REEL_SCRIPT_HINGLISH.md`](docs/REEL_SCRIPT_HINGLISH.md) for the build-in-public reel script and [`docs/RELEASE_NOTES_v1.8.0.md`](docs/RELEASE_NOTES_v1.8.0.md) for this update.
 
 ## Google Play status
 

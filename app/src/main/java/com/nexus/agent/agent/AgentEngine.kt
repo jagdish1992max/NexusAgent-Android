@@ -49,7 +49,8 @@ class AgentEngine(
         val systemPrompt = AgentPromptAndParser.buildSystemPrompt(
             toolCatalogText = toolRegistry.catalogForPrompt(),
             memories = memories,
-            accessibilityEnabled = accessibilityEnabled
+            accessibilityEnabled = accessibilityEnabled,
+            responseLanguageTag = config.voiceLanguage
         )
 
         val router = HybridLlmRouter(config)

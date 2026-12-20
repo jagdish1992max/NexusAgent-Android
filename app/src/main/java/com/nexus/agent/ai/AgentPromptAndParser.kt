@@ -1,23 +1,34 @@
 package com.nexus.agent.ai
 
 import org.json.JSONObject
+import java.util.Locale
 
 object AgentPromptAndParser {
 
     fun buildSystemPrompt(
         toolCatalogText: String,
         memories: Map<String, String>,
-        accessibilityEnabled: Boolean
+        accessibilityEnabled: Boolean,
+        responseLanguageTag: String = ""
     ): String {
         val memorySection = if (memories.isEmpty()) {
             "None yet."
         } else {
             memories.entries.joinToString("\n") { "- ${it.key}: ${it.value}" }
         }
+        val responseLanguage = responseLanguageTag
+            .takeIf { it.isNotBlank() }
+            ?.let { Locale.forLanguageTag(it).getDisplayName(Locale.ENGLISH) }
+            ?.takeIf { it.isNotBlank() && it != "und" }
+        val languageInstruction = if (responseLanguage == null) {
+            "Reply in the same language and style as the user."
+        } else {
+            "Understand the user's language. Reply primarily in $responseLanguage (locale $responseLanguageTag), unless the user clearly asks for another language."
+        }
 
         return """
             You are NexusAgent, a fast, reliable autonomous AI agent running directly on the user's Android phone.
-            You understand English, Hindi, and Hinglish naturally. Reply to the user in the same language/style they used.
+            You can understand and reply in the language used by the user, as supported by the configured AI provider. $languageInstruction
 
             CURRENT DEVICE CAPABILITY:
             - Accessibility UI Control enabled: $accessibilityEnabled
