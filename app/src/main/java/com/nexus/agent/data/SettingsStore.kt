@@ -58,7 +58,8 @@ data class AgentConfig(
     val maxSteps: Int = 12,
     val overlayEnabled: Boolean = true,
     val wakeWordEnabled: Boolean = false,
-    val picovoiceAccessKey: String = ""
+    val picovoiceAccessKey: String = "",
+    val customWakeWordModelPath: String = ""
 )
 
 class SettingsStore(private val context: Context) {
@@ -81,6 +82,7 @@ class SettingsStore(private val context: Context) {
         val OVERLAY_ENABLED = booleanPreferencesKey("overlay_enabled")
         val WAKE_WORD_ENABLED = booleanPreferencesKey("wake_word_enabled")
         val PICOVOICE_ACCESS_KEY = stringPreferencesKey("picovoice_access_key")
+        val CUSTOM_WAKE_WORD_MODEL_PATH = stringPreferencesKey("custom_wake_word_model_path")
         val MEMORIES_JSON = stringPreferencesKey("memories_json")
     }
 
@@ -119,7 +121,8 @@ class SettingsStore(private val context: Context) {
             maxSteps = (prefs[Keys.MAX_STEPS] ?: 12).coerceIn(3, 30),
             overlayEnabled = prefs[Keys.OVERLAY_ENABLED] ?: true,
             wakeWordEnabled = prefs[Keys.WAKE_WORD_ENABLED] ?: false,
-            picovoiceAccessKey = prefs[Keys.PICOVOICE_ACCESS_KEY] ?: ""
+            picovoiceAccessKey = prefs[Keys.PICOVOICE_ACCESS_KEY] ?: "",
+            customWakeWordModelPath = prefs[Keys.CUSTOM_WAKE_WORD_MODEL_PATH] ?: ""
         )
     }
 
@@ -149,6 +152,7 @@ class SettingsStore(private val context: Context) {
             prefs[Keys.OVERLAY_ENABLED] = config.overlayEnabled
             prefs[Keys.WAKE_WORD_ENABLED] = config.wakeWordEnabled
             prefs[Keys.PICOVOICE_ACCESS_KEY] = config.picovoiceAccessKey.trim()
+            prefs[Keys.CUSTOM_WAKE_WORD_MODEL_PATH] = config.customWakeWordModelPath.trim()
         }
     }
 

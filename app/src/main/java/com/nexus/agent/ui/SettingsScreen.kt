@@ -1,5 +1,8 @@
 package com.nexus.agent.ui
 
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -30,9 +33,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -50,10 +55,15 @@ import com.nexus.agent.ui.theme.CyberPanelAlt
 import com.nexus.agent.ui.theme.CyberSmallShape
 import com.nexus.agent.ui.theme.NeonCyan
 import com.nexus.agent.ui.theme.NeonMatrix
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 @Composable
 fun SettingsScreen(viewModel: AgentViewModel) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val savedConfig by viewModel.config.collectAsState()
     val availableModels by viewModel.availableModels.collectAsState()
     val modelsFetchStatus by viewModel.modelsFetchStatus.collectAsState()
@@ -76,7 +86,54 @@ fun SettingsScreen(viewModel: AgentViewModel) {
     var overlayEnabled by remember { mutableStateOf(savedConfig.overlayEnabled) }
     var wakeWordEnabled by remember { mutableStateOf(savedConfig.wakeWordEnabled) }
     var picovoiceAccessKey by remember { mutableStateOf(savedConfig.picovoiceAccessKey) }
+    var customWakeWordModelPath by remember { mutableStateOf(savedConfig.customWakeWordModelPath) }
+    var wakeModelImportStatus by remember { mutableStateOf<String?>(null) }
     var savedBanner by remember { mutableStateOf(false) }
+
+    val wakeModelPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            coroutineScope.launch {
+                try {
+                    val displayName = withContext(Dispatchers.IO) {
+                        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+                    }.orEmpty()
+                    if (!displayName.endsWith(".ppn", ignoreCase = true)) {
+                        wakeModelImportStatus = "Choose a Porcupine .ppn keyword model file."
+                        return@launch
+                    }
+                    val copiedPath = withContext(Dispatchers.IO) {
+                        val destination = java.io.File(context.filesDir, "custom_wake_word.ppn")
+                        val temporary = java.io.File(context.filesDir, "custom_wake_word.ppn.tmp")
+                        var copiedBytes = 0L
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            temporary.outputStream().use { output ->
+                                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                                while (true) {
+                                    val count = input.read(buffer)
+                                    if (count < 0) break
+                                    copiedBytes += count
+                                    if (copiedBytes > 10L * 1024L * 1024L) {
+                                        throw IllegalArgumentException("Keyword model file is larger than 10 MB.")
+                                    }
+                                    output.write(buffer, 0, count)
+                                }
+                            }
+                        } ?: throw IllegalStateException("Could not read selected keyword model.")
+                        if (!temporary.renameTo(destination)) {
+                            destination.delete()
+                            if (!temporary.renameTo(destination)) throw IllegalStateException("Could not save keyword model.")
+                        }
+                        destination.absolutePath
+                    }
+                    customWakeWordModelPath = copiedPath
+                    wakeModelImportStatus = "Custom wake-word model loaded: $displayName"
+                } catch (e: Exception) {
+                    wakeModelImportStatus = "Import failed: ${e.message ?: "could not read model"}"
+                }
+            }
+        }
+    }
 
     LaunchedEffect(savedConfig) {
         aiMode = savedConfig.aiMode
@@ -96,6 +153,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
         overlayEnabled = savedConfig.overlayEnabled
         wakeWordEnabled = savedConfig.wakeWordEnabled
         picovoiceAccessKey = savedConfig.picovoiceAccessKey
+        customWakeWordModelPath = savedConfig.customWakeWordModelPath
     }
 
     fun currentDraftConfig() = AgentConfig(
@@ -115,7 +173,8 @@ fun SettingsScreen(viewModel: AgentViewModel) {
         maxSteps = maxSteps.toInt(),
         overlayEnabled = overlayEnabled,
         wakeWordEnabled = wakeWordEnabled,
-        picovoiceAccessKey = picovoiceAccessKey
+        picovoiceAccessKey = picovoiceAccessKey,
+        customWakeWordModelPath = customWakeWordModelPath
     )
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
@@ -417,12 +476,12 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Enable ‘Hey Jarvis’ wake phrase", style = MaterialTheme.typography.bodySmall)
+                    Text("Enable local wake phrase", style = MaterialTheme.typography.bodySmall)
                     Switch(checked = wakeWordEnabled, onCheckedChange = { wakeWordEnabled = it })
                 }
                 Text(
                     "Optional, off by default. Wake detection runs on-device with Picovoice Porcupine. " +
-                        "Say ‘Hey Jarvis’, wait for ‘Yes, Boss?’, then speak the command. Android's speech recognizer handles that command and may use network processing. " +
+                        "Say ‘Jarvis’ (or your imported custom phrase), wait for ‘Yes, Boss?’, then speak the command. Android's speech recognizer handles that command and may use network processing. " +
                         "Start Jarvis from the main screen to keep the foreground microphone service active.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -442,6 +501,40 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Text(
+                    "Custom wake phrase: create a keyword model in Picovoice Console, download its .ppn file, then import it here. Detection stays on-device.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        shape = CyberSmallShape,
+                        onClick = { wakeModelPicker.launch(arrayOf("*/*")) }
+                    ) {
+                        Text("IMPORT .PPN MODEL", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                    }
+                    if (customWakeWordModelPath.isNotBlank()) {
+                        OutlinedButton(
+                            shape = CyberSmallShape,
+                            onClick = {
+                                customWakeWordModelPath = ""
+                                wakeModelImportStatus = "Built-in Jarvis wake phrase selected."
+                            }
+                        ) {
+                            Text("USE JARVIS", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                        }
+                    }
+                }
+                if (customWakeWordModelPath.isNotBlank()) {
+                    Text(
+                        "Custom model ready: ${customWakeWordModelPath.substringAfterLast('/')}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NeonMatrix
+                    )
+                }
+                wakeModelImportStatus?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = NeonCyan)
+                }
             }
 
             Button(

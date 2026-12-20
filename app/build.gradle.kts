@@ -12,8 +12,8 @@ android {
         applicationId = "com.nexus.agent"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.6.0"
+        versionCode = 8
+        versionName = "1.7.0"
     }
 
     val ciKeystore = file("nexus-ci.jks")

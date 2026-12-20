@@ -13,18 +13,27 @@ class WakeWordManager(context: Context) {
     private var manager: PorcupineManager? = null
 
     @Synchronized
-    fun start(accessKey: String, onWakeWord: () -> Unit, onError: (String) -> Unit): String? {
+    fun start(
+        accessKey: String,
+        onWakeWord: () -> Unit,
+        onError: (String) -> Unit,
+        customModelPath: String = ""
+    ): String? {
         stop()
         if (accessKey.isBlank()) return "Add a Picovoice AccessKey in Settings to use the wake phrase."
 
         return try {
             val detected = AtomicBoolean(false)
-            val created = PorcupineManager.Builder()
+            val builder = PorcupineManager.Builder()
                 .setAccessKey(accessKey.trim())
-                .setKeyword(Porcupine.BuiltInKeyword.JARVIS)
                 .setSensitivity(0.65f)
                 .setErrorCallback { error -> onError(error.message ?: "Local wake-word audio error.") }
-                .build(appContext, PorcupineManagerCallback {
+            if (customModelPath.isBlank()) {
+                builder.setKeyword(Porcupine.BuiltInKeyword.JARVIS)
+            } else {
+                builder.setKeywordPath(customModelPath)
+            }
+            val created = builder.build(appContext, PorcupineManagerCallback {
                     if (detected.compareAndSet(false, true)) onWakeWord()
                 })
             manager = created

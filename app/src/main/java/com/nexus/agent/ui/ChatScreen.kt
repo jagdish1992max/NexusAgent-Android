@@ -113,6 +113,12 @@ fun ChatScreen(
     val orbActive by viewModel.orbActive.collectAsState()
     val accessibilityOk by viewModel.accessibilityConnected.collectAsState()
     val config by viewModel.config.collectAsState()
+    val wakePhraseLabel = config.customWakeWordModelPath.takeIf { it.isNotBlank() }
+        ?.substringAfterLast('/')?.substringBeforeLast('.')
+        ?.replace('_', ' ')
+        ?.uppercase()
+        ?.takeIf { it.isNotBlank() }
+        ?: "JARVIS"
 
     var inputText by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
@@ -142,7 +148,7 @@ fun ChatScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "// NEXUS_OS v1.6",
+                            text = "// NEXUS_OS v1.7",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
@@ -208,7 +214,7 @@ fun ChatScreen(
                         jarvisLoopActive = jarvisLoopActive,
                         compact = messages.size > 2,
                         telemetryText = when {
-                            wakeWordListening -> "> LOCAL WAKE WORD ARMED // SAY ‘HEY JARVIS’"
+                            wakeWordListening -> "> LOCAL WAKE WORD ARMED // SAY ‘$wakePhraseLabel’"
                             isListening && partialVoice.isNotBlank() -> "> \"$partialVoice\""
                             isListening -> "> LISTENING // BOLIYE BOSS..."
                             !ttsStatus.isNullOrBlank() -> "> ${ttsStatus.orEmpty().uppercase()}"

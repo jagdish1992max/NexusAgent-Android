@@ -16,6 +16,7 @@ import android.provider.ContactsContract
 import androidx.core.content.ContextCompat
 import com.nexus.agent.data.SettingsStore
 import com.nexus.agent.service.AgentAccessibilityService
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -89,8 +90,8 @@ class ToolRegistry(
         // Communication
         ToolSpec("find_contact", "Contacts & Calls", "{\"name\": \"Mom\"}", "Search phone contacts by name and return phone numbers."),
         ToolSpec("make_call", "Contacts & Calls", "{\"target\": \"Mom or +91...\"}", "Place a call after showing the user the target and getting approval."),
-        ToolSpec("send_sms_intent", "Contacts & Calls", "{\"number\": \"+91...\", \"message\": \"Hi\"}", "Open an SMS draft only after approval; the user still sends it in the SMS app."),
-        ToolSpec("open_whatsapp_chat", "Contacts & Calls", "{\"phone\": \"9198...\", \"message\": \"Hi\"}", "Open a WhatsApp draft after approval; never send the message automatically."),
+        ToolSpec("send_sms_intent", "Contacts & Calls", "{\"number\": \"Mom or +91...\", \"message\": \"Hi\"}", "Resolve a contact or number and open a prefilled SMS draft after approval; the user reviews and sends it in the SMS app."),
+        ToolSpec("open_whatsapp_chat", "Contacts & Calls", "{\"phone\": \"Mom or 9198...\", \"message\": \"Hi\"}", "Resolve a contact or number and open a prefilled WhatsApp chat after approval; the user reviews and sends it in WhatsApp."),
 
         // Device Controls
         ToolSpec("set_flashlight", "Device", "{\"on\": true}", "Turn phone flashlight/torch on or off."),
@@ -206,6 +207,8 @@ class ToolRegistry(
 
                 else -> ToolExecutionResult("Unknown tool '$toolName'. Pick a valid tool from AVAILABLE TOOLS.")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             ToolExecutionResult("Tool '$toolName' error: ${e.message}")
         }
@@ -355,22 +358,46 @@ class ToolRegistry(
     }
 
     private fun sendSmsIntent(number: String, message: String): String {
-        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(number)}")).apply {
+        val resolved = resolvePhoneTarget(number)
+        if (resolved.first == null) return resolved.second.orEmpty()
+        val recipient = resolved.first.orEmpty()
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(recipient)}")).apply {
             putExtra("sms_body", message)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(intent)
-        return "Opened SMS composer for $number."
+        return "Opened SMS composer for $recipient. Review the draft and press Send in your SMS app."
     }
 
     private fun openWhatsAppChat(phone: String, message: String): String {
-        val digits = phone.filter { it.isDigit() }
-        if (digits.isBlank()) {
-            return openApp("WhatsApp")
-        }
+        val resolved = resolvePhoneTarget(phone)
+        if (resolved.first == null) return resolved.second.orEmpty()
+        val digits = resolved.first.orEmpty().filter { it.isDigit() }
         val encodedMsg = URLEncoder.encode(message, "UTF-8")
         val url = if (message.isBlank()) "https://wa.me/$digits" else "https://wa.me/$digits?text=$encodedMsg"
-        return openUrl(url)
+        val result = openUrl(url)
+        return "$result Review the chat and press Send in WhatsApp."
+    }
+
+    /** Resolve a phone number directly or a unique saved contact without sending anything. */
+    private fun resolvePhoneTarget(target: String): Pair<String?, String?> {
+        val value = target.trim()
+        if (value.isBlank()) return null to "A recipient number or saved contact name is required."
+        val looksLikeNumber = value.any(Char::isDigit) && value.all { it.isDigit() || it in "+- ()." }
+        if (looksLikeNumber) return value to null
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            return null to "Allow Contacts access in Setup to resolve '$value', or provide the full phone number."
+        }
+        val matches = lookupContacts(value).distinctBy { it.second.filter(Char::isDigit) }
+        return when (matches.size) {
+            0 -> null to "No saved contact found for '$value'. Provide the full phone number instead."
+            1 -> matches.first().second to null
+            else -> null to "More than one contact matches '$value': " +
+                matches.take(5).joinToString { "${it.first} (${it.second})" } +
+                ". Use the full phone number to choose the recipient."
+        }
     }
 
     private fun setFlashlight(on: Boolean): String {

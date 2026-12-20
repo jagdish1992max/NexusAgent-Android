@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -93,6 +94,7 @@ class AgentRuntime private constructor(private val appContext: Context) {
     val modelsFetchStatus = _modelsFetchStatus.asStateFlow()
 
     private var activeJob: Job? = null
+    private var voiceRetryJob: Job? = null
     private var consecutiveVoiceRetries = 0
     private var dialogFallbackHandler: (() -> Unit)? = null
     private var onNextLoopCommandCaptured: (() -> Unit)? = null
@@ -158,6 +160,7 @@ class AgentRuntime private constructor(private val appContext: Context) {
         _liveSteps.value = emptyList()
         _liveStatus.value = "Starting NexusAgent..."
 
+        if (fromVoiceLoop) AgentForegroundService.updateStatus(appContext, "Processing your command...")
         activeJob = scope.launch {
             try {
                 val result = agentEngine.runTask(
@@ -182,6 +185,9 @@ class AgentRuntime private constructor(private val appContext: Context) {
 
                 val shouldContinueLoop = _jarvisLoopActive.value && !result.cancelled
                 if (!result.cancelled && config.value.voiceOutputEnabled) {
+                    if (_jarvisLoopActive.value) {
+                        AgentForegroundService.updateStatus(appContext, "Speaking Jarvis response...")
+                    }
                     voiceManager.speak(result.finalAnswer, config.value) {
                         if (shouldContinueLoop && _jarvisLoopActive.value && !_isRunning.value) {
                             scope.launch {
@@ -198,6 +204,8 @@ class AgentRuntime private constructor(private val appContext: Context) {
                         startListeningForNextTurn()
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _messages.value = _messages.value + ChatMessageItem(
                     isUser = false,
@@ -226,6 +234,8 @@ class AgentRuntime private constructor(private val appContext: Context) {
     }
 
     fun startJarvisMode(continuousLoop: Boolean, onCommandCaptured: (() -> Unit)? = null) {
+        voiceRetryJob?.cancel()
+        voiceRetryJob = null
         _jarvisLoopActive.value = continuousLoop
         onNextLoopCommandCaptured = onCommandCaptured
         consecutiveVoiceRetries = 0
@@ -238,6 +248,8 @@ class AgentRuntime private constructor(private val appContext: Context) {
     fun toggleVoiceInput(continuousLoop: Boolean = _jarvisLoopActive.value) {
         if (isListening.value || _jarvisLoopActive.value) {
             _jarvisLoopActive.value = false
+            voiceRetryJob?.cancel()
+            voiceRetryJob = null
             voiceManager.stopListening()
             stopWakeWordListening()
             AgentForegroundService.stopJarvis(appContext)
@@ -249,6 +261,8 @@ class AgentRuntime private constructor(private val appContext: Context) {
     fun setJarvisLoopEnabled(enabled: Boolean) {
         _jarvisLoopActive.value = enabled
         if (!enabled) {
+            voiceRetryJob?.cancel()
+            voiceRetryJob = null
             voiceManager.stopListening()
             stopWakeWordListening()
             AgentForegroundService.stopJarvis(appContext)
@@ -259,20 +273,35 @@ class AgentRuntime private constructor(private val appContext: Context) {
 
     private fun startListeningForNextTurn(
         wakeWordEnabled: Boolean = config.value.wakeWordEnabled,
-        accessKey: String = config.value.picovoiceAccessKey
+        accessKey: String = config.value.picovoiceAccessKey,
+        customModelPath: String = config.value.customWakeWordModelPath
     ) {
         if (!_jarvisLoopActive.value || _isRunning.value) return
-        if (wakeWordEnabled) startWakeWordListening(accessKey)
-        else startVoiceListeningInternal(loopMode = true)
+        if (wakeWordEnabled) {
+            val wakePhrase = customModelPath.takeIf { it.isNotBlank() }
+                ?.substringAfterLast('/')?.substringBeforeLast('.')
+                ?.replace('_', ' ')
+                ?.takeIf { it.isNotBlank() }
+                ?: "Jarvis"
+            AgentForegroundService.updateStatus(appContext, "Wake word active — say $wakePhrase")
+            startWakeWordListening(accessKey, customModelPath)
+        } else {
+            AgentForegroundService.updateStatus(appContext, "Listening for your command...")
+            startVoiceListeningInternal(loopMode = true)
+        }
     }
 
-    private fun startWakeWordListening(accessKey: String = config.value.picovoiceAccessKey) {
+    private fun startWakeWordListening(
+        accessKey: String = config.value.picovoiceAccessKey,
+        customModelPath: String = config.value.customWakeWordModelPath
+    ) {
         voiceManager.stopListening()
         val error = wakeWordManager.start(accessKey, {
             scope.launch {
                 if (!_jarvisLoopActive.value) return@launch
                 _wakeWordListening.value = false
                 wakeWordManager.stop()
+                AgentForegroundService.updateStatus(appContext, "Jarvis heard you — listening for command...")
                 val listenForCommand = { startVoiceListeningInternal(loopMode = true) }
                 if (config.value.voiceOutputEnabled) {
                     voiceManager.speak("Yes, Boss?", config.value) { listenForCommand() }
@@ -289,7 +318,7 @@ class AgentRuntime private constructor(private val appContext: Context) {
                     AgentForegroundService.stopJarvis(appContext)
                 }
             }
-        })
+        }, customModelPath = customModelPath)
         if (error == null) {
             _wakeWordListening.value = true
             voiceManager.clearError()
@@ -321,8 +350,11 @@ class AgentRuntime private constructor(private val appContext: Context) {
                 val retryable = errorCode != SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
                 if (loopMode && _jarvisLoopActive.value && retryable) {
                     consecutiveVoiceRetries++
-                    scope.launch {
+                    voiceRetryJob?.cancel()
+                    AgentForegroundService.updateStatus(appContext, "Voice input paused — retrying...")
+                    voiceRetryJob = scope.launch {
                         delay((450L * (1 shl (consecutiveVoiceRetries - 1).coerceAtMost(3))).coerceAtMost(3600L))
+                        voiceRetryJob = null
                         if (_jarvisLoopActive.value && !_isRunning.value) {
                             startListeningForNextTurn()
                         }
@@ -345,6 +377,8 @@ class AgentRuntime private constructor(private val appContext: Context) {
 
     fun stopAll() {
         _jarvisLoopActive.value = false
+        voiceRetryJob?.cancel()
+        voiceRetryJob = null
         voiceManager.stopListening()
         stopWakeWordListening()
         voiceManager.stopSpeaking()
@@ -396,12 +430,17 @@ class AgentRuntime private constructor(private val appContext: Context) {
     fun saveConfig(updated: AgentConfig) {
         scope.launch {
             val wakeSettingChanged = config.value.wakeWordEnabled != updated.wakeWordEnabled ||
-                config.value.picovoiceAccessKey != updated.picovoiceAccessKey
+                config.value.picovoiceAccessKey != updated.picovoiceAccessKey ||
+                config.value.customWakeWordModelPath != updated.customWakeWordModelPath
             settingsStore.saveConfig(updated)
             if (wakeSettingChanged && _jarvisLoopActive.value && !_isRunning.value) {
                 voiceManager.stopListening()
                 stopWakeWordListening()
-                startListeningForNextTurn(updated.wakeWordEnabled, updated.picovoiceAccessKey)
+                startListeningForNextTurn(
+                    updated.wakeWordEnabled,
+                    updated.picovoiceAccessKey,
+                    updated.customWakeWordModelPath
+                )
             }
         }
     }
