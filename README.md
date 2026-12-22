@@ -52,7 +52,7 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The `bu
 
 ## Project walkthrough and reel script
 
-See [`docs/REEL_SCRIPT_HINGLISH.md`](docs/REEL_SCRIPT_HINGLISH.md) for the build-in-public reel script, [`docs/PRIVACY_POLICY.md`](docs/PRIVACY_POLICY.md) for data handling, and [`docs/RELEASE_NOTES_v1.9.0.md`](docs/RELEASE_NOTES_v1.9.0.md) for the latest update.
+See [`docs/REEL_SCRIPT_HINGLISH.md`](docs/REEL_SCRIPT_HINGLISH.md) for the build-in-public reel script, [`docs/PRIVACY_POLICY.md`](docs/PRIVACY_POLICY.md) for data handling, [`docs/DEVICE_TEST_CHECKLIST.md`](docs/DEVICE_TEST_CHECKLIST.md) for manual phone verification, and [`docs/RELEASE_NOTES_v1.9.0.md`](docs/RELEASE_NOTES_v1.9.0.md) for the latest update.
 
 ## Google Play status
 
