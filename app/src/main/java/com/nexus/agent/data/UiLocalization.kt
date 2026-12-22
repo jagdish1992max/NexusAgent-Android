@@ -340,7 +340,8 @@ object UiStrings {
     )
 
     fun effectiveLanguage(uiLanguage: String, voiceLanguage: String): String {
-        if (uiLanguage != "auto" && TABLES.containsKey(uiLanguage)) return uiLanguage
+        val explicit = uiLanguage.lowercase()
+        if (explicit != "auto") return if (TABLES.containsKey(explicit)) explicit else "en"
         val voiceBase = voiceLanguage.substringBefore('-').lowercase()
         return if (TABLES.containsKey(voiceBase)) voiceBase else "en"
     }
