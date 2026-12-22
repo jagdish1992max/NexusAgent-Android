@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nexus.agent.agent.AgentRuntime
+import com.nexus.agent.data.UiStrings
 import com.nexus.agent.ui.AgentViewModel
 import com.nexus.agent.ui.ChatScreen
 import com.nexus.agent.ui.SettingsScreen
@@ -75,6 +77,8 @@ private fun NexusAgentRoot(
     viewModel: AgentViewModel = viewModel()
 ) {
     val context = LocalContext.current
+    val config by viewModel.config.collectAsState()
+    val t = UiStrings.translator(config.uiLanguage, config.voiceLanguage)
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var pendingAssistMic by rememberSaveable { mutableStateOf(false) }
 
@@ -104,7 +108,13 @@ private fun NexusAgentRoot(
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, viewModel.config.value.voiceLanguage)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Jarvis listening...")
+            putExtra(
+                RecognizerIntent.EXTRA_PROMPT,
+                UiStrings.translator(
+                    viewModel.config.value.uiLanguage,
+                    viewModel.config.value.voiceLanguage
+                )("Jarvis listening...")
+            )
         }
         try {
             systemSpeechLauncher.launch(intent)
@@ -155,20 +165,20 @@ private fun NexusAgentRoot(
                 NavigationBarItem(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Default.SmartToy, contentDescription = "Jarvis") },
-                    label = { Text("JARVIS", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = if (selectedTab == 0) NeonCyan else androidx.compose.ui.graphics.Color.Unspecified) }
+                    icon = { Icon(Icons.Default.SmartToy, contentDescription = t("Jarvis")) },
+                    label = { Text(t("JARVIS"), fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = if (selectedTab == 0) NeonCyan else androidx.compose.ui.graphics.Color.Unspecified) }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Default.Build, contentDescription = "Modules") },
-                    label = { Text("MODULES", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = if (selectedTab == 1) NeonCyan else androidx.compose.ui.graphics.Color.Unspecified) }
+                    icon = { Icon(Icons.Default.Build, contentDescription = t("Modules")) },
+                    label = { Text(t("MODULES"), fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = if (selectedTab == 1) NeonCyan else androidx.compose.ui.graphics.Color.Unspecified) }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Config") },
-                    label = { Text("CONFIG", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = if (selectedTab == 2) NeonCyan else androidx.compose.ui.graphics.Color.Unspecified) }
+                    icon = { Icon(Icons.Default.Settings, contentDescription = t("Config")) },
+                    label = { Text(t("CONFIG"), fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = if (selectedTab == 2) NeonCyan else androidx.compose.ui.graphics.Color.Unspecified) }
                 )
             }
         }

@@ -9,6 +9,7 @@ Download the latest APK from [GitHub Releases](https://github.com/jagdish1992max
 ## Features
 
 - 34 common speech locales plus a custom BCP-47 locale tag. AI replies follow the selected locale; recognition and system TTS support depends on the Android providers installed on the device.
+- App menus and setup text can follow the voice language automatically, or be set explicitly to English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu, or Urdu.
 - Optional local wake-word detection with Picovoice Porcupine. Use built-in “Jarvis” or import a custom Android `.ppn` model. Say the phrase, wait for the spoken acknowledgement, then give the command.
 - Multi-step tasks using Google Gemini or an OpenAI-compatible endpoint such as a local Ollama server.
 - Optional accessibility control to inspect visible UI and interact with apps.
@@ -51,7 +52,7 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The `bu
 
 ## Project walkthrough and reel script
 
-See [`docs/REEL_SCRIPT_HINGLISH.md`](docs/REEL_SCRIPT_HINGLISH.md) for the build-in-public reel script and [`docs/RELEASE_NOTES_v1.8.0.md`](docs/RELEASE_NOTES_v1.8.0.md) for this update.
+See [`docs/REEL_SCRIPT_HINGLISH.md`](docs/REEL_SCRIPT_HINGLISH.md) for the build-in-public reel script, [`docs/PRIVACY_POLICY.md`](docs/PRIVACY_POLICY.md) for data handling, and [`docs/RELEASE_NOTES_v1.9.0.md`](docs/RELEASE_NOTES_v1.9.0.md) for the latest update.
 
 ## Google Play status
 
@@ -59,4 +60,4 @@ This is an experimental sideloaded build, not a Play Store release. The general-
 
 ## License
 
-No open-source license has been selected yet. The source is visible for review; reuse, modification, and redistribution rights have not been granted by a license.
+MIT — see [LICENSE](LICENSE). Third-party components retain their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

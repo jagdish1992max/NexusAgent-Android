@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nexus.agent.data.UiStrings
 import com.nexus.agent.ui.theme.CyberCardShape
 import com.nexus.agent.ui.theme.CyberGridBackground
 import com.nexus.agent.ui.theme.CyberGridLine
@@ -57,6 +58,8 @@ fun ToolsSetupScreen(
     val accessibilityOk by viewModel.accessibilityConnected.collectAsState()
     val memories by viewModel.memories.collectAsState()
     val orbActive by viewModel.orbActive.collectAsState()
+    val config by viewModel.config.collectAsState()
+    val t = UiStrings.translator(config.uiLanguage, config.voiceLanguage)
     val overlayOk = Settings.canDrawOverlays(context)
     val groupedTools = viewModel.toolSpecs.groupBy { it.category }
     var showAccessibilityDisclosure by remember { mutableStateOf(false) }
@@ -93,14 +96,14 @@ fun ToolsSetupScreen(
                             color = NeonCyan
                         )
                         Text(
-                            "When enabled, NexusAgent can inspect the visible screen and use taps, typing, scrolling, and navigation for tasks you request. Screen text or screenshots may be sent to the AI provider selected in Settings. Disable this service at any time in Android Settings.",
+                            t("When enabled, NexusAgent can inspect the visible screen and use taps, typing, scrolling, and navigation for tasks you request. Screen text or screenshots may be sent to the AI provider selected in Settings. Disable this service at any time in Android Settings."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            if (accessibilityOk) "STATUS: CONNECTED & READY"
-                            else "STATUS: OFFLINE — Enable 'NexusAgent' in Accessibility",
+                            t(if (accessibilityOk) "STATUS: CONNECTED & READY"
+                            else "STATUS: OFFLINE — Enable 'NexusAgent' in Accessibility"),
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             color = if (accessibilityOk) NeonMatrix else NeonMagenta
@@ -119,7 +122,7 @@ fun ToolsSetupScreen(
                                 shape = CyberSmallShape,
                                 onClick = { showAccessibilityDisclosure = true }
                             ) {
-                                Text("Accessibility", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                                Text(t("Accessibility"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                             }
                             OutlinedButton(
                                 shape = CyberSmallShape,
@@ -132,7 +135,7 @@ fun ToolsSetupScreen(
                                     )
                                 }
                             ) {
-                                Text("Open App Info", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                                Text(t("Open App Info"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                             }
                         }
                     }
@@ -155,7 +158,7 @@ fun ToolsSetupScreen(
                             color = NeonCyan
                         )
                         Text(
-                            "Continuous listening stays active only after you start Jarvis and while its foreground notification is present. Some phone makers apply extra battery limits; if listening stops after screen-off, check NexusAgent's app battery/background settings in Android Settings. Menu names differ by device.",
+                            t("Continuous listening stays active only after you start Jarvis and while its foreground notification is present. Some phone makers apply extra battery limits; if listening stops after screen-off, check NexusAgent's app battery/background settings in Android Settings. Menu names differ by device."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -180,8 +183,8 @@ fun ToolsSetupScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            if (overlayOk) "STATUS: ALLOWED — Tap Orb anywhere on phone to talk"
-                            else "STATUS: DISABLED — Grant overlay permission",
+                            t(if (overlayOk) "STATUS: ALLOWED — Tap Orb anywhere on phone to talk"
+                            else "STATUS: DISABLED — Grant overlay permission"),
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             color = if (overlayOk) NeonMatrix else NeonMagenta
@@ -194,7 +197,7 @@ fun ToolsSetupScreen(
                                     onClick = { viewModel.setOrbEnabled(!orbActive) }
                                 ) {
                                     Text(
-                                        if (orbActive) "Hide Floating Orb" else "Show Floating Orb",
+                                        t(if (orbActive) "Hide Floating Orb" else "Show Floating Orb"),
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 11.sp
                                     )
@@ -211,7 +214,7 @@ fun ToolsSetupScreen(
                                         )
                                     }
                                 ) {
-                                    Text("Grant Overlay", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                                    Text(t("Grant Overlay"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                                 }
                             }
                             OutlinedButton(
@@ -223,7 +226,7 @@ fun ToolsSetupScreen(
                                     )
                                 }
                             ) {
-                                Text("Default Assistant", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                                Text(t("Default Assistant"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                             }
                         }
                     }
@@ -250,7 +253,7 @@ fun ToolsSetupScreen(
                             shape = CyberSmallShape,
                             onClick = onRequestAllRuntimePermissions
                         ) {
-                            Text("Grant Runtime Permissions", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                            Text(t("Grant Runtime Permissions"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                         }
                     }
                 }
@@ -271,7 +274,7 @@ fun ToolsSetupScreen(
                     )
                     if (memories.isNotEmpty()) {
                         OutlinedButton(shape = CyberSmallShape, onClick = { viewModel.clearMemories() }) {
-                            Text("PURGE", fontFamily = FontFamily.Monospace, fontSize = 10.sp)
+                            Text(t("PURGE"), fontFamily = FontFamily.Monospace, fontSize = 10.sp)
                         }
                     }
                 }
@@ -280,7 +283,7 @@ fun ToolsSetupScreen(
             if (memories.isEmpty()) {
                 item {
                     Text(
-                        "> No stored memory entries.",
+                        t("> No stored memory entries."),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -306,7 +309,7 @@ fun ToolsSetupScreen(
                                 Text(v, style = MaterialTheme.typography.bodySmall)
                             }
                             IconButton(onClick = { viewModel.deleteMemory(k) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete Memory", tint = NeonMagenta)
+                                Icon(Icons.Default.Delete, contentDescription = t("Delete Memory"), tint = NeonMagenta)
                             }
                         }
                     }
@@ -361,10 +364,10 @@ fun ToolsSetupScreen(
     if (showAccessibilityDisclosure) {
         AlertDialog(
             onDismissRequest = { showAccessibilityDisclosure = false },
-            title = { Text("Accessibility access") },
+            title = { Text(t("Accessibility access")) },
             text = {
                 Text(
-                    "NexusAgent can read visible screen content and use UI controls to carry out tasks you request. Content used by the AI may be sent to the provider you configured. Android provides the service toggle; NexusAgent cannot enable it on your behalf. Continue to Android Accessibility settings?"
+                    t("NexusAgent can read visible screen content and use UI controls to carry out tasks you request. Content used by the AI may be sent to the provider you configured. Android provides the service toggle; NexusAgent cannot enable it on your behalf. Continue to Android Accessibility settings?")
                 )
             },
             confirmButton = {
@@ -374,10 +377,10 @@ fun ToolsSetupScreen(
                         Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
-                }) { Text("Continue") }
+                }) { Text(t("Continue")) }
             },
             dismissButton = {
-                TextButton(onClick = { showAccessibilityDisclosure = false }) { Text("Cancel") }
+                TextButton(onClick = { showAccessibilityDisclosure = false }) { Text(t("Cancel")) }
             }
         )
     }

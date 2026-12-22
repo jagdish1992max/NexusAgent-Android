@@ -50,6 +50,7 @@ data class AgentConfig(
     val localApiKey: String = "",
     val voiceOutputEnabled: Boolean = true,
     val voiceLanguage: String = "en-IN",
+    val uiLanguage: String = "auto",
     val voiceEngine: VoiceEngine = VoiceEngine.GEMINI_CLOUD_TTS,
     val geminiTtsModel: String = "gemini-3.8-flash-lite-tts",
     val geminiVoiceName: String = "Charon",
@@ -73,6 +74,7 @@ class SettingsStore(private val context: Context) {
         val LOCAL_API_KEY = stringPreferencesKey("local_api_key")
         val VOICE_OUTPUT = booleanPreferencesKey("voice_output")
         val VOICE_LANG = stringPreferencesKey("voice_lang")
+        val UI_LANG = stringPreferencesKey("ui_lang")
         val VOICE_ENGINE = stringPreferencesKey("voice_engine")
         val GEMINI_TTS_MODEL = stringPreferencesKey("gemini_tts_model")
         val GEMINI_VOICE_NAME = stringPreferencesKey("gemini_voice_name")
@@ -112,6 +114,7 @@ class SettingsStore(private val context: Context) {
             localApiKey = prefs[Keys.LOCAL_API_KEY] ?: "",
             voiceOutputEnabled = prefs[Keys.VOICE_OUTPUT] ?: true,
             voiceLanguage = prefs[Keys.VOICE_LANG]?.ifBlank { null } ?: "en-IN",
+            uiLanguage = prefs[Keys.UI_LANG]?.ifBlank { null } ?: "auto",
             voiceEngine = voiceEngine,
             geminiTtsModel = prefs[Keys.GEMINI_TTS_MODEL]?.ifBlank { null }
                 ?: "gemini-3.8-flash-lite-tts",
@@ -143,6 +146,7 @@ class SettingsStore(private val context: Context) {
             prefs[Keys.LOCAL_API_KEY] = config.localApiKey.trim()
             prefs[Keys.VOICE_OUTPUT] = config.voiceOutputEnabled
             prefs[Keys.VOICE_LANG] = config.voiceLanguage
+            prefs[Keys.UI_LANG] = config.uiLanguage.ifBlank { "auto" }
             prefs[Keys.VOICE_ENGINE] = config.voiceEngine.name
             prefs[Keys.GEMINI_TTS_MODEL] = config.geminiTtsModel.trim().ifBlank { "gemini-3.8-flash-lite-tts" }
             prefs[Keys.GEMINI_VOICE_NAME] = config.geminiVoiceName.trim().ifBlank { "Charon" }

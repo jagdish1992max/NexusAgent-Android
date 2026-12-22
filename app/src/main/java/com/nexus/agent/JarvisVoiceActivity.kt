@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.nexus.agent.agent.AgentRuntime
+import com.nexus.agent.data.UiStrings
 import com.nexus.agent.ui.theme.CyberCardShape
 import com.nexus.agent.ui.theme.CyberPanel
 import com.nexus.agent.ui.theme.CyberSmallShape
@@ -102,6 +103,8 @@ class JarvisVoiceActivity : ComponentActivity() {
                 val isListening by runtime.isListening.collectAsState()
                 val partialText by runtime.partialVoiceText.collectAsState()
                 val voiceError by runtime.voiceError.collectAsState()
+                val config by runtime.config.collectAsState()
+                val t = UiStrings.translator(config.uiLanguage, config.voiceLanguage)
 
                 val pulse = rememberInfiniteTransition(label = "jarvis_pulse")
                 val scale by pulse.animateFloat(
@@ -161,7 +164,7 @@ class JarvisVoiceActivity : ComponentActivity() {
                                     runtime.voiceManager.stopListening()
                                     finish()
                                 }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Close")
+                                    Icon(Icons.Default.Close, contentDescription = t("Close"))
                                 }
                             }
 
@@ -178,7 +181,7 @@ class JarvisVoiceActivity : ComponentActivity() {
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Mic,
-                                    contentDescription = "Mic",
+                                    contentDescription = t("Mic"),
                                     tint = if (isListening) NeonCyan else NeonMagenta,
                                     modifier = Modifier.size(36.dp)
                                 )
@@ -189,9 +192,9 @@ class JarvisVoiceActivity : ComponentActivity() {
                             Text(
                                 text = when {
                                     partialText.isNotBlank() -> "> \"$partialText\""
-                                    isListening -> "> LISTENING // BOLIYE BOSS"
+                                    isListening -> t("> LISTENING // BOLIYE BOSS")
                                     !voiceError.isNullOrBlank() -> "! ${voiceError.orEmpty()}"
-                                    else -> "> TAP MIC TO SPEAK"
+                                    else -> t("> TAP MIC TO SPEAK")
                                 },
                                 fontFamily = FontFamily.Monospace,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -201,7 +204,7 @@ class JarvisVoiceActivity : ComponentActivity() {
                             Spacer(modifier = Modifier.height(14.dp))
 
                             OutlinedButton(shape = CyberSmallShape, onClick = { launchSystemVoiceDialog() }) {
-                                Text("SYSTEM VOICE POPUP", fontFamily = FontFamily.Monospace)
+                                Text(t("SYSTEM VOICE POPUP"), fontFamily = FontFamily.Monospace)
                             }
                         }
                     }
@@ -218,7 +221,13 @@ class JarvisVoiceActivity : ComponentActivity() {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, runtime.config.value.voiceLanguage)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Jarvis listening...")
+            putExtra(
+                RecognizerIntent.EXTRA_PROMPT,
+                UiStrings.translator(
+                    runtime.config.value.uiLanguage,
+                    runtime.config.value.voiceLanguage
+                )("Jarvis listening...")
+            )
         }
         try {
             systemSpeechLauncher.launch(intent)

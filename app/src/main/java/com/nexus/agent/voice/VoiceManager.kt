@@ -335,7 +335,15 @@ class VoiceManager(private val context: Context) : TextToSpeech.OnInitListener {
         }
         activeSystemTtsDone = onDone
         _ttsStatus.value = "Speaking (System)"
-        tts?.speak(text.take(450), TextToSpeech.QUEUE_FLUSH, null, "nexus_${System.currentTimeMillis()}")
+        val utteranceId = "nexus_${System.currentTimeMillis()}"
+        val speakResult = tts?.speak(text.take(450), TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+            ?: TextToSpeech.ERROR
+        if (speakResult != TextToSpeech.SUCCESS) {
+            _ttsStatus.value = null
+            val cb = activeSystemTtsDone
+            activeSystemTtsDone = null
+            cb?.invoke()
+        }
     }
 
     private fun pickPreferredMaleVoice(locale: Locale): Voice? {

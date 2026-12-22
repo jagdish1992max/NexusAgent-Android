@@ -78,6 +78,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nexus.agent.agent.AgentStepTrace
+import com.nexus.agent.data.UiStrings
 import com.nexus.agent.ui.theme.CyberCardShape
 import com.nexus.agent.ui.theme.CyberGridBackground
 import com.nexus.agent.ui.theme.CyberGridLine
@@ -113,6 +114,7 @@ fun ChatScreen(
     val orbActive by viewModel.orbActive.collectAsState()
     val accessibilityOk by viewModel.accessibilityConnected.collectAsState()
     val config by viewModel.config.collectAsState()
+    val t = UiStrings.translator(config.uiLanguage, config.voiceLanguage)
     val wakePhraseLabel = config.customWakeWordModelPath.takeIf { it.isNotBlank() }
         ?.substringAfterLast('/')?.substringBeforeLast('.')
         ?.replace('_', ' ')
@@ -148,7 +150,7 @@ fun ChatScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "// NEXUS_OS v1.8",
+                            text = "// NEXUS_OS v1.9",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
@@ -180,7 +182,7 @@ fun ChatScreen(
                     }) {
                         Icon(
                             Icons.Default.BubbleChart,
-                            contentDescription = "Floating Jarvis Orb",
+                            contentDescription = t("Floating Jarvis Orb"),
                             tint = if (orbActive) NeonMatrix else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -188,7 +190,7 @@ fun ChatScreen(
                     IconButton(onClick = { viewModel.clearChat() }, enabled = !isRunning) {
                         Icon(
                             Icons.Default.DeleteSweep,
-                            contentDescription = "Clear Terminal",
+                            contentDescription = t("Clear Terminal"),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -213,10 +215,11 @@ fun ChatScreen(
                         isSpeaking = !ttsStatus.isNullOrBlank(),
                         jarvisLoopActive = jarvisLoopActive,
                         compact = messages.size > 2,
+                        tr = t,
                         telemetryText = when {
                             wakeWordListening -> "> LOCAL WAKE WORD ARMED // SAY ‘$wakePhraseLabel’"
                             isListening && partialVoice.isNotBlank() -> "> \"$partialVoice\""
-                            isListening -> "> LISTENING // BOLIYE BOSS..."
+                            isListening -> t("> LISTENING // BOLIYE BOSS...")
                             !ttsStatus.isNullOrBlank() -> "> ${ttsStatus.orEmpty().uppercase()}"
                             isRunning -> "> ${liveStatus.ifBlank { "EXECUTING..." }.uppercase()}"
                             !voiceError.isNullOrBlank() -> "! ${voiceError.orEmpty()}"
@@ -250,6 +253,7 @@ fun ChatScreen(
                 if (messages.isEmpty() && !isRunning) {
                     item(key = "quick_action_grid") {
                         QuickActionCyberGrid(
+                            tr = t,
                             onRunPrompt = { prompt ->
                                 if (!isRunning) viewModel.submitTask(prompt)
                             }
@@ -270,7 +274,7 @@ fun ChatScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = "CONFIRM BEFORE CONTINUING",
+                                    text = t("CONFIRM BEFORE CONTINUING"),
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold,
                                     color = NeonAmber
@@ -286,11 +290,11 @@ fun ChatScreen(
                                     Button(
                                         onClick = { viewModel.resolveActionApproval(true) },
                                         modifier = Modifier.weight(1f)
-                                    ) { Text("APPROVE") }
+                                    ) { Text(t("APPROVE")) }
                                     Button(
                                         onClick = { viewModel.resolveActionApproval(false) },
                                         modifier = Modifier.weight(1f)
-                                    ) { Text("REJECT") }
+                                    ) { Text(t("REJECT")) }
                                 }
                             }
                         }
@@ -332,7 +336,7 @@ fun ChatScreen(
                             }
                         ) {
                             Text(
-                                text = label,
+                                text = t(label),
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
                                 color = NeonCyan,
@@ -366,7 +370,7 @@ fun ChatScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Mic,
-                            contentDescription = "Voice Command",
+                            contentDescription = t("Voice Command"),
                             tint = if (isListening || jarvisLoopActive) NeonMagenta else NeonCyan
                         )
                     }
@@ -392,7 +396,7 @@ fun ChatScreen(
                         },
                         placeholder = {
                             Text(
-                                "Enter command or speak...",
+                                t("Enter command or speak..."),
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 12.sp
                             )
@@ -422,7 +426,7 @@ fun ChatScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = if (isRunning) Icons.Default.Stop else Icons.AutoMirrored.Filled.Send,
-                                contentDescription = if (isRunning) "Abort" else "Execute",
+                                contentDescription = if (isRunning) t("Abort") else t("Execute"),
                                 tint = CyberPanel
                             )
                         }
@@ -441,6 +445,7 @@ private fun JarvisCoreHudPanel(
     isSpeaking: Boolean,
     jarvisLoopActive: Boolean,
     compact: Boolean,
+    tr: (String) -> String,
     telemetryText: String,
     hasError: Boolean,
     onCoreTap: () -> Unit,
@@ -589,7 +594,7 @@ private fun JarvisCoreHudPanel(
                 if (!isListening && !isSpeaking && !isRunning) {
                     Icon(
                         imageVector = Icons.Default.Mic,
-                        contentDescription = "Engage Jarvis",
+                        contentDescription = tr("Engage Jarvis"),
                         tint = coreColor,
                         modifier = Modifier.size(if (compact) 26.dp else 34.dp)
                     )
@@ -615,14 +620,14 @@ private fun JarvisCoreHudPanel(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CyberPillButton(
-                    label = if (jarvisLoopActive) "LOOP: ON" else "LOOP: OFF",
+                    label = if (jarvisLoopActive) tr("LOOP: ON") else tr("LOOP: OFF"),
                     accent = if (jarvisLoopActive) NeonMatrix else NeonCyan,
                     filled = jarvisLoopActive,
                     icon = Icons.Default.GraphicEq,
                     onClick = onToggleLoop
                 )
                 CyberPillButton(
-                    label = "SYS VOICE",
+                    label = tr("SYS VOICE"),
                     accent = NeonCyan,
                     filled = false,
                     icon = Icons.Default.Mic,
@@ -630,7 +635,7 @@ private fun JarvisCoreHudPanel(
                 )
                 if (isRunning || isListening || isSpeaking) {
                     CyberPillButton(
-                        label = "ABORT",
+                        label = tr("ABORT"),
                         accent = NeonMagenta,
                         filled = true,
                         icon = Icons.Default.Stop,
@@ -674,12 +679,15 @@ private fun CyberPillButton(
 }
 
 @Composable
-private fun QuickActionCyberGrid(onRunPrompt: (String) -> Unit) {
+private fun QuickActionCyberGrid(
+    tr: (String) -> String,
+    onRunPrompt: (String) -> Unit
+) {
     val tiles = listOf(
-        Triple("READ SCREEN", Icons.Default.Visibility, "Screen padho aur batao kya khula hai"),
-        Triple("SYS / BATTERY", Icons.Default.BatteryChargingFull, "Battery aur time check karo"),
-        Triple("YOUTUBE PLAY", Icons.Default.PlayArrow, "YouTube par lofi music chalao"),
-        Triple("TORCH ON", Icons.Default.FlashlightOn, "Flashlight on karo")
+        Triple(tr("READ SCREEN"), Icons.Default.Visibility, "Screen padho aur batao kya khula hai"),
+        Triple(tr("SYS / BATTERY"), Icons.Default.BatteryChargingFull, "Battery aur time check karo"),
+        Triple(tr("YOUTUBE PLAY"), Icons.Default.PlayArrow, "YouTube par lofi music chalao"),
+        Triple(tr("TORCH ON"), Icons.Default.FlashlightOn, "Flashlight on karo")
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -787,7 +795,7 @@ private fun TerminalChatBubble(item: ChatMessageItem) {
                         if (item.steps.isNotEmpty()) {
                             Icon(
                                 imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                contentDescription = "Toggle Steps",
+                                contentDescription = t("Toggle Steps"),
                                 tint = NeonCyan,
                                 modifier = Modifier.size(16.dp)
                             )

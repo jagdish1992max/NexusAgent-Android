@@ -446,10 +446,18 @@ class AgentRuntime private constructor(private val appContext: Context) {
     }
 
     fun testVoice(previewConfig: AgentConfig) {
-        val sample = if (previewConfig.voiceLanguage == "hi-IN") {
-            "Namaste Boss! Main Jarvis hoon, aapki har command ke liye ready."
-        } else {
-            "Systems online, Boss. Jarvis is ready for your command."
+        val sample = when (previewConfig.voiceLanguage.substringBefore('-').lowercase()) {
+            "hi" -> "Namaste Boss! Main Jarvis hoon, aapki har command ke liye ready."
+            "bn" -> "Namaskar Boss! Ami Jarvis, apnar protiti command-er jonno prosto."
+            "gu" -> "Namaste Boss! Hu Jarvis, tamari badhi command mate taiyar chu."
+            "kn" -> "Namaskara Boss! Naanu Jarvis, nimma commandgalige siddhanagiddene."
+            "ml" -> "Namaskaram Boss! Njan Jarvis aanu, ningalude commandukalkku thayyar aanu."
+            "mr" -> "Namaskar Boss! Mi Jarvis aahe, tumchya pratyek commandasathi tayyar aahe."
+            "pa" -> "Sat Sri Akal Boss! Main Jarvis haan, tuhadi har command layi taiyaar."
+            "ta" -> "Vanakkam Boss! Naan Jarvis, ungal kattalaikku thayyar."
+            "te" -> "Namaskaram Boss! Nenu Jarvis, mee prati commandku siddhanganunnanu."
+            "ur" -> "السلام علیکم باس! میں جاروس ہوں، آپ کے ہر حکم کے لیے تیار ہوں۔"
+            else -> "Systems online, Boss. Jarvis is ready for your command."
         }
         voiceManager.speak(sample, previewConfig)
     }
@@ -479,7 +487,11 @@ class AgentRuntime private constructor(private val appContext: Context) {
         val lower = text.lowercase().trim()
         return lower in setOf(
             "stop", "stop jarvis", "exit jarvis", "bye jarvis",
-            "band karo", "jarvis band karo", "chup ho jao", "stop listening"
+            "band karo", "jarvis band karo", "chup ho jao", "stop listening",
+            "रुक जाओ", "रोक दो", "बंद हो जाओ", "जार्विस बंद करो",
+            "থামুন", "বন্ধ করুন", "બંધ કરો", "ಮುಚ್ಚಿ", "ಮುಗಿಸು",
+            "നിർത്തുക", "അടയ്ക്കുക", "थांबा", "बंद करा", "ਰੋਕੋ", "ਬੰਦ ਕਰੋ",
+            "நிறுத்து", "மூடு", "ఆగు", "మూసివేయి", "رک جائیں", "بند کریں"
         )
     }
 

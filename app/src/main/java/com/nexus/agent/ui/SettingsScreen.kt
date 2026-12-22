@@ -49,6 +49,8 @@ import com.nexus.agent.data.AgentConfig
 import com.nexus.agent.data.AiMode
 import com.nexus.agent.data.GEMINI_VOICE_PRESETS
 import com.nexus.agent.data.VoiceEngine
+import com.nexus.agent.data.UiStrings
+import com.nexus.agent.data.UI_LANGUAGE_OPTIONS
 import com.nexus.agent.data.VOICE_LANGUAGE_OPTIONS
 import com.nexus.agent.ui.theme.CyberCardShape
 import com.nexus.agent.ui.theme.CyberGridBackground
@@ -81,6 +83,9 @@ fun SettingsScreen(viewModel: AgentViewModel) {
     var voiceOutput by remember { mutableStateOf(savedConfig.voiceOutputEnabled) }
     var voiceLang by remember { mutableStateOf(savedConfig.voiceLanguage) }
     var voiceLanguageMenuExpanded by remember { mutableStateOf(false) }
+    var uiLang by remember { mutableStateOf(savedConfig.uiLanguage) }
+    var uiLanguageMenuExpanded by remember { mutableStateOf(false) }
+    val t = UiStrings.translator(uiLang, voiceLang)
     var voiceEngine by remember { mutableStateOf(savedConfig.voiceEngine) }
     var geminiTtsModel by remember { mutableStateOf(savedConfig.geminiTtsModel) }
     var geminiVoiceName by remember { mutableStateOf(savedConfig.geminiVoiceName) }
@@ -103,7 +108,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                             ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
                     }.orEmpty()
                     if (!displayName.endsWith(".ppn", ignoreCase = true)) {
-                        wakeModelImportStatus = "Choose a Porcupine .ppn keyword model file."
+                        wakeModelImportStatus = t("Choose a Porcupine .ppn keyword model file.")
                         return@launch
                     }
                     val copiedPath = withContext(Dispatchers.IO) {
@@ -131,9 +136,9 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                         destination.absolutePath
                     }
                     customWakeWordModelPath = copiedPath
-                    wakeModelImportStatus = "Custom wake-word model loaded: $displayName"
+                    wakeModelImportStatus = "${t("Custom wake-word model loaded:")} $displayName"
                 } catch (e: Exception) {
-                    wakeModelImportStatus = "Import failed: ${e.message ?: "could not read model"}"
+                    wakeModelImportStatus = "${t("Import failed:")} ${e.message ?: "could not read model"}"
                 }
             }
         }
@@ -148,6 +153,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
         localApiKey = savedConfig.localApiKey
         voiceOutput = savedConfig.voiceOutputEnabled
         voiceLang = savedConfig.voiceLanguage
+        uiLang = savedConfig.uiLanguage
         voiceEngine = savedConfig.voiceEngine
         geminiTtsModel = savedConfig.geminiTtsModel
         geminiVoiceName = savedConfig.geminiVoiceName
@@ -169,6 +175,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
         localApiKey = localApiKey,
         voiceOutputEnabled = voiceOutput,
         voiceLanguage = voiceLang,
+        uiLanguage = uiLang,
         voiceEngine = voiceEngine,
         geminiTtsModel = geminiTtsModel,
         geminiVoiceName = geminiVoiceName,
@@ -225,7 +232,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                 OutlinedTextField(
                     value = geminiKey,
                     onValueChange = { geminiKey = it },
-                    label = { Text("Gemini API Key") },
+                    label = { Text(t("Gemini API Key")) },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                     shape = CyberSmallShape,
@@ -235,7 +242,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                 OutlinedTextField(
                     value = geminiModel,
                     onValueChange = { geminiModel = it },
-                    label = { Text("Gemini Model") },
+                    label = { Text(t("Gemini Model")) },
                     singleLine = true,
                     shape = CyberSmallShape,
                     colors = fieldColors,
@@ -256,7 +263,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     onClick = { viewModel.fetchGeminiModels(geminiKey) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("FETCH ACTIVE GEMINI MODELS", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                    Text(t("FETCH ACTIVE GEMINI MODELS"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                 }
                 if (!modelsFetchStatus.isNullOrBlank()) {
                     Text(
@@ -296,7 +303,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Voice Reply (TTS)", style = MaterialTheme.typography.bodySmall)
+                    Text(t("Voice Reply (TTS)"), style = MaterialTheme.typography.bodySmall)
                     Switch(checked = voiceOutput, onCheckedChange = { voiceOutput = it })
                 }
 
@@ -317,7 +324,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     OutlinedTextField(
                         value = geminiTtsModel,
                         onValueChange = { geminiTtsModel = it },
-                        label = { Text("Gemini TTS Model") },
+                        label = { Text(t("Gemini TTS Model")) },
                         singleLine = true,
                         shape = CyberSmallShape,
                         colors = fieldColors,
@@ -335,7 +342,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     }
 
                     Text(
-                        "VOICE CHARACTER:",
+                        t("VOICE CHARACTER:"),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         color = NeonMatrix
@@ -365,7 +372,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                 }
 
                 Text(
-                    String.format(Locale.US, "System Fallback Pitch: %.2f (lower = deeper male)", systemPitch),
+                    String.format(Locale.US, "${t("System Fallback Pitch")}: %.2f (lower = deeper male)", systemPitch),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Slider(
@@ -375,7 +382,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                 )
 
                 Text(
-                    String.format(Locale.US, "System Fallback Speed: %.2fx", systemSpeed),
+                    String.format(Locale.US, "${t("System Fallback Speed")}: %.2fx", systemSpeed),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Slider(
@@ -384,14 +391,39 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     valueRange = 0.75f..1.4f
                 )
 
-                Text("Speech input and spoken replies", style = MaterialTheme.typography.bodySmall)
+                Text(t("UI Language"), style = MaterialTheme.typography.bodySmall)
+                androidx.compose.foundation.layout.Box {
+                    OutlinedButton(
+                        shape = CyberSmallShape,
+                        onClick = { uiLanguageMenuExpanded = true }
+                    ) {
+                        val selectedUi = UI_LANGUAGE_OPTIONS.firstOrNull { it.tag == uiLang }
+                        Text(t(selectedUi?.label ?: "Follow voice language (Auto)"))
+                    }
+                    DropdownMenu(
+                        expanded = uiLanguageMenuExpanded,
+                        onDismissRequest = { uiLanguageMenuExpanded = false }
+                    ) {
+                        UI_LANGUAGE_OPTIONS.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text("${if (uiLang == option.tag) "✓ " else ""}${t(option.label)}") },
+                                onClick = {
+                                    uiLang = option.tag
+                                    uiLanguageMenuExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Text(t("Speech input and spoken replies"), style = MaterialTheme.typography.bodySmall)
                 androidx.compose.foundation.layout.Box {
                     OutlinedButton(
                         shape = CyberSmallShape,
                         onClick = { voiceLanguageMenuExpanded = true }
                     ) {
                         val selectedLanguage = VOICE_LANGUAGE_OPTIONS.firstOrNull { it.tag == voiceLang }
-                        Text(selectedLanguage?.label ?: "Custom locale ($voiceLang)")
+                        Text(selectedLanguage?.label ?: "${t("Custom locale")} ($voiceLang)")
                     }
                     DropdownMenu(
                         expanded = voiceLanguageMenuExpanded,
@@ -411,15 +443,15 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                 OutlinedTextField(
                     value = voiceLang,
                     onValueChange = { voiceLang = it.trim() },
-                    label = { Text("Custom locale (BCP-47)") },
-                    placeholder = { Text("Example: fr-CA, es-MX, ta-IN") },
+                    label = { Text(t("Custom locale (BCP-47)")) },
+                    placeholder = { Text(t("Example: fr-CA, es-MX, ta-IN")) },
                     singleLine = true,
                     shape = CyberSmallShape,
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "Speech recognition and TTS depend on the language support installed in Android's selected providers. The AI reply follows this language unless you ask for another.",
+                    t("Speech recognition and TTS depend on the language support installed in Android's selected providers. The AI reply follows this language unless you ask for another."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -430,10 +462,10 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                         onClick = { viewModel.testVoice(currentDraftConfig()) },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("TEST VOICE", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                        Text(t("TEST VOICE"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                     }
                     OutlinedButton(shape = CyberSmallShape, onClick = { viewModel.stopSpeaking() }) {
-                        Text("STOP", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                        Text(t("STOP"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                     }
                 }
                 if (!ttsStatus.isNullOrBlank()) {
@@ -446,7 +478,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                 OutlinedTextField(
                     value = localUrl,
                     onValueChange = { localUrl = it },
-                    label = { Text("Completions Endpoint URL") },
+                    label = { Text(t("Completions Endpoint URL")) },
                     singleLine = true,
                     shape = CyberSmallShape,
                     colors = fieldColors,
@@ -457,18 +489,18 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                         localUrl = "http://127.0.0.1:11434/v1/chat/completions"
                         localModel = "qwen2.5:3b"
                     }) {
-                        Text("Ollama Preset", fontSize = 11.sp)
+                        Text(t("Ollama Preset"), fontSize = 11.sp)
                     }
                     OutlinedButton(shape = CyberSmallShape, onClick = {
                         localUrl = "http://127.0.0.1:20128/v1/chat/completions"
                     }) {
-                        Text("Local Proxy", fontSize = 11.sp)
+                        Text(t("Local Proxy"), fontSize = 11.sp)
                     }
                 }
                 OutlinedTextField(
                     value = localModel,
                     onValueChange = { localModel = it },
-                    label = { Text("Local/Fallback Model") },
+                    label = { Text(t("Local/Fallback Model")) },
                     singleLine = true,
                     shape = CyberSmallShape,
                     colors = fieldColors,
@@ -477,7 +509,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                 OutlinedTextField(
                     value = localApiKey,
                     onValueChange = { localApiKey = it },
-                    label = { Text("Bearer Key (optional)") },
+                    label = { Text(t("Bearer Key (optional)")) },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                     shape = CyberSmallShape,
@@ -493,11 +525,11 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Floating Stop Overlay Pill", style = MaterialTheme.typography.bodySmall)
+                    Text(t("Floating Stop Overlay Pill"), style = MaterialTheme.typography.bodySmall)
                     Switch(checked = overlayEnabled, onCheckedChange = { overlayEnabled = it })
                 }
 
-                Text("Max Agent Steps: ${maxSteps.toInt()}", style = MaterialTheme.typography.bodySmall)
+                Text("${t("Max Agent Steps")}: ${maxSteps.toInt()}", style = MaterialTheme.typography.bodySmall)
                 Slider(
                     value = maxSteps,
                     onValueChange = { maxSteps = it },
@@ -511,20 +543,20 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Enable local wake phrase", style = MaterialTheme.typography.bodySmall)
+                    Text(t("Enable local wake phrase"), style = MaterialTheme.typography.bodySmall)
                     Switch(checked = wakeWordEnabled, onCheckedChange = { wakeWordEnabled = it })
                 }
                 Text(
-                    "Optional, off by default. Wake detection runs on-device with Picovoice Porcupine. " +
+                    t("Optional, off by default. Wake detection runs on-device with Picovoice Porcupine. " +
                         "Say ‘Jarvis’ (or your imported custom phrase), wait for ‘Yes, Boss?’, then speak the command. Android's speech recognizer handles that command and may use network processing. " +
-                        "Start Jarvis from the main screen to keep the foreground microphone service active.",
+                        "Start Jarvis from the main screen to keep the foreground microphone service active."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(
                     value = picovoiceAccessKey,
                     onValueChange = { picovoiceAccessKey = it },
-                    label = { Text("Picovoice AccessKey") },
+                    label = { Text(t("Picovoice AccessKey")) },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                     shape = CyberSmallShape,
@@ -532,12 +564,12 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "Get an AccessKey from console.picovoice.ai. It is stored in this app's local preferences; do not share it.",
+                    t("Get an AccessKey from console.picovoice.ai. It is stored in this app's local preferences; do not share it."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    "Custom wake phrase: create a keyword model in Picovoice Console, download its .ppn file, then import it here. Detection stays on-device.",
+                    t("Custom wake phrase: create a keyword model in Picovoice Console, download its .ppn file, then import it here. Detection stays on-device."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -546,23 +578,23 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                         shape = CyberSmallShape,
                         onClick = { wakeModelPicker.launch(arrayOf("*/*")) }
                     ) {
-                        Text("IMPORT .PPN MODEL", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                        Text(t("IMPORT .PPN MODEL"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                     }
                     if (customWakeWordModelPath.isNotBlank()) {
                         OutlinedButton(
                             shape = CyberSmallShape,
                             onClick = {
                                 customWakeWordModelPath = ""
-                                wakeModelImportStatus = "Built-in Jarvis wake phrase selected."
+                                wakeModelImportStatus = t("Built-in Jarvis wake phrase selected.")
                             }
                         ) {
-                            Text("USE JARVIS", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                            Text(t("USE JARVIS"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                         }
                     }
                 }
                 if (customWakeWordModelPath.isNotBlank()) {
                     Text(
-                        "Custom model ready: ${customWakeWordModelPath.substringAfterLast('/')}",
+                        "${t("Custom model ready:")} ${customWakeWordModelPath.substringAfterLast('/')}",
                         style = MaterialTheme.typography.bodySmall,
                         color = NeonMatrix
                     )
@@ -580,12 +612,12 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("SAVE CONFIGURATION", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                Text(t("SAVE CONFIGURATION"), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
             }
 
             if (savedBanner) {
                 Text(
-                    "> CONFIGURATION SAVED.",
+                    t("> CONFIGURATION SAVED."),
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp,
                     color = NeonMatrix

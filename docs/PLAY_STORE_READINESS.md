@@ -19,7 +19,7 @@ Before a Play submission, create and review a Play-specific build that removes a
 
 ## Privacy and review materials to prepare
 
-1. Host a complete, public HTTPS privacy policy and link it inside the app and in Play Console. Document contact lookup, screen/UI data, microphone use, API keys, prompts, screenshots, AI providers, Picovoice wake-word detection, retention, and deletion based on the final code and provider settings.
+1. Host a complete, public HTTPS privacy policy and link it inside the app and in Play Console. A draft is in [`docs/PRIVACY_POLICY.md`](docs/PRIVACY_POLICY.md), covering contact lookup, screen/UI data, microphone use, API keys, prompts, screenshots, AI providers, Picovoice wake-word detection, retention, and deletion. Publish it at a dedicated HTTPS URL (for example, GitHub Pages) and re-check it against the final Play-specific code before submission.
 2. Complete Data safety, Accessibility API, foreground-service, and any other permission declarations accurately in Play Console.
 3. Add a clear store-listing explanation of any permitted accessibility-related behavior, microphone/background listening behavior, and third-party AI processing.
 4. Provide reviewer instructions, working test credentials where needed, and a reproducible demo of every declared feature.
