@@ -795,7 +795,7 @@ private fun TerminalChatBubble(item: ChatMessageItem) {
                         if (item.steps.isNotEmpty()) {
                             Icon(
                                 imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                contentDescription = t("Toggle Steps"),
+                                contentDescription = "Toggle Steps",
                                 tint = NeonCyan,
                                 modifier = Modifier.size(16.dp)
                             )
