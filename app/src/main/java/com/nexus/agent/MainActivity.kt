@@ -10,16 +10,23 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -30,9 +37,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -42,9 +51,16 @@ import com.nexus.agent.ui.AgentViewModel
 import com.nexus.agent.ui.ChatScreen
 import com.nexus.agent.ui.SettingsScreen
 import com.nexus.agent.ui.ToolsSetupScreen
-import com.nexus.agent.ui.theme.CyberPanel
+import com.nexus.agent.ui.theme.GlassBase
+import com.nexus.agent.ui.theme.GlassFill
+import com.nexus.agent.ui.theme.GlassFillStrong
+import com.nexus.agent.ui.theme.GlassInk
+import com.nexus.agent.ui.theme.GlassInkMuted
+import com.nexus.agent.ui.theme.GlassPillShape
+import com.nexus.agent.ui.theme.GlassStrokeBright
 import com.nexus.agent.ui.theme.NeonCyan
 import com.nexus.agent.ui.theme.NexusAgentTheme
+import com.nexus.agent.ui.theme.glassFinish
 
 class MainActivity : ComponentActivity() {
 
@@ -160,26 +176,62 @@ private fun NexusAgentRoot(
     }.toTypedArray()
 
     Scaffold(
+        containerColor = GlassBase,
         bottomBar = {
-            NavigationBar(containerColor = CyberPanel) {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Default.SmartToy, contentDescription = t("Jarvis")) },
-                    label = { Text(t("JARVIS"), fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = if (selectedTab == 0) NeonCyan else androidx.compose.ui.graphics.Color.Unspecified) }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Default.Build, contentDescription = t("Modules")) },
-                    label = { Text(t("MODULES"), fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = if (selectedTab == 1) NeonCyan else androidx.compose.ui.graphics.Color.Unspecified) }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = t("Config")) },
-                    label = { Text(t("CONFIG"), fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = if (selectedTab == 2) NeonCyan else androidx.compose.ui.graphics.Color.Unspecified) }
-                )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+            ) {
+                Surface(
+                    shape = GlassPillShape,
+                    color = Color.Transparent,
+                    border = BorderStroke(0.8.dp, GlassStrokeBright),
+                    shadowElevation = 14.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .glassFinish(GlassPillShape, GlassFill)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(6.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        val tabs = listOf(
+                            Triple(0, Icons.Default.SmartToy, t("JARVIS")),
+                            Triple(1, Icons.Default.Build, t("MODULES")),
+                            Triple(2, Icons.Default.Settings, t("CONFIG"))
+                        )
+                        tabs.forEach { (index, icon, label) ->
+                            val active = selectedTab == index
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable { selectedTab = index }
+                                    .background(
+                                        if (active) GlassFillStrong else Color.Transparent,
+                                        GlassPillShape
+                                    )
+                                    .padding(vertical = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Icon(
+                                    icon,
+                                    contentDescription = label,
+                                    tint = if (active) NeonCyan else GlassInkMuted,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    label,
+                                    fontSize = 10.sp,
+                                    color = if (active) GlassInk else GlassInkMuted,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     ) { innerPadding ->

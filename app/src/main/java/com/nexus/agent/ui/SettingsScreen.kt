@@ -40,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -52,12 +51,16 @@ import com.nexus.agent.data.VoiceEngine
 import com.nexus.agent.data.UiStrings
 import com.nexus.agent.data.UI_LANGUAGE_OPTIONS
 import com.nexus.agent.data.VOICE_LANGUAGE_OPTIONS
-import com.nexus.agent.ui.theme.CyberCardShape
 import com.nexus.agent.ui.theme.CyberGridBackground
-import com.nexus.agent.ui.theme.CyberGridLine
-import com.nexus.agent.ui.theme.CyberPanel
-import com.nexus.agent.ui.theme.CyberPanelAlt
 import com.nexus.agent.ui.theme.CyberSmallShape
+import com.nexus.agent.ui.theme.GlassButtonColors
+import com.nexus.agent.ui.theme.GlassCard
+import com.nexus.agent.ui.theme.GlassCardShape
+import com.nexus.agent.ui.theme.GlassFill
+import com.nexus.agent.ui.theme.GlassFillSoft
+import com.nexus.agent.ui.theme.GlassFillStrong
+import com.nexus.agent.ui.theme.GlassPillShape
+import com.nexus.agent.ui.theme.GlassStroke
 import com.nexus.agent.ui.theme.NeonCyan
 import com.nexus.agent.ui.theme.NeonMatrix
 import kotlinx.coroutines.Dispatchers
@@ -190,9 +193,9 @@ fun SettingsScreen(viewModel: AgentViewModel) {
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = NeonCyan,
-        unfocusedBorderColor = CyberGridLine,
-        focusedContainerColor = CyberPanelAlt,
-        unfocusedContainerColor = CyberPanelAlt
+        unfocusedBorderColor = GlassStroke,
+        focusedContainerColor = GlassFillStrong,
+        unfocusedContainerColor = GlassFillStrong
     )
 
     CyberGridBackground {
@@ -205,7 +208,6 @@ fun SettingsScreen(viewModel: AgentViewModel) {
         ) {
             Text(
                 "// CORE_CONFIG & VOICE_SYNTH",
-                fontFamily = FontFamily.Monospace,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = NeonCyan
@@ -263,12 +265,11 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                     onClick = { viewModel.fetchGeminiModels(geminiKey) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(t("FETCH ACTIVE GEMINI MODELS"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                    Text(t("FETCH ACTIVE GEMINI MODELS"), fontSize = 11.sp)
                 }
                 if (!modelsFetchStatus.isNullOrBlank()) {
                     Text(
                         modelsFetchStatus.orEmpty(),
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
                         color = NeonMatrix
                     )
@@ -343,7 +344,6 @@ fun SettingsScreen(viewModel: AgentViewModel) {
 
                     Text(
                         t("VOICE CHARACTER:"),
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         color = NeonMatrix
                     )
@@ -462,14 +462,14 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                         onClick = { viewModel.testVoice(currentDraftConfig()) },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text(t("TEST VOICE"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                        Text(t("TEST VOICE"), fontSize = 11.sp)
                     }
                     OutlinedButton(shape = CyberSmallShape, onClick = { viewModel.stopSpeaking() }) {
-                        Text(t("STOP"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                        Text(t("STOP"), fontSize = 11.sp)
                     }
                 }
                 if (!ttsStatus.isNullOrBlank()) {
-                    Text(ttsStatus.orEmpty(), fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = NeonCyan)
+                    Text(ttsStatus.orEmpty(), fontSize = 10.sp, color = NeonCyan)
                 }
             }
 
@@ -578,7 +578,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                         shape = CyberSmallShape,
                         onClick = { wakeModelPicker.launch(arrayOf("*/*")) }
                     ) {
-                        Text(t("IMPORT .PPN MODEL"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                        Text(t("IMPORT .PPN MODEL"), fontSize = 11.sp)
                     }
                     if (customWakeWordModelPath.isNotBlank()) {
                         OutlinedButton(
@@ -588,7 +588,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                                 wakeModelImportStatus = t("Built-in Jarvis wake phrase selected.")
                             }
                         ) {
-                            Text(t("USE JARVIS"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                            Text(t("USE JARVIS"), fontSize = 11.sp)
                         }
                     }
                 }
@@ -605,20 +605,20 @@ fun SettingsScreen(viewModel: AgentViewModel) {
             }
 
             Button(
-                shape = CyberSmallShape,
+                shape = GlassPillShape,
+                colors = GlassButtonColors(),
                 onClick = {
                     viewModel.saveConfig(currentDraftConfig())
                     savedBanner = true
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(t("SAVE CONFIGURATION"), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                Text(t("SAVE CONFIGURATION"), fontWeight = FontWeight.Bold)
             }
 
             if (savedBanner) {
                 Text(
                     t("> CONFIGURATION SAVED."),
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp,
                     color = NeonMatrix
                 )
@@ -633,21 +633,20 @@ private fun CyberSectionCard(
     title: String,
     content: @Composable () -> Unit
 ) {
-    Surface(
-        color = CyberPanel.copy(alpha = 0.94f),
-        shape = CyberCardShape,
-        border = BorderStroke(1.dp, CyberGridLine),
+    GlassCard(
+        shape = GlassCardShape,
+        tint = GlassFill,
+        borderColor = GlassStroke,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
                 text = title,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = NeonCyan
             )
             content()
@@ -662,14 +661,13 @@ private fun CyberTagChip(
     onClick: () -> Unit
 ) {
     Surface(
-        color = if (selected) NeonCyan.copy(alpha = 0.18f) else CyberPanelAlt,
-        shape = CyberSmallShape,
-        border = BorderStroke(1.dp, if (selected) NeonCyan else CyberGridLine),
+        color = if (selected) NeonCyan.copy(alpha = 0.20f) else GlassFillSoft,
+        shape = GlassPillShape,
+        border = BorderStroke(0.8.dp, if (selected) NeonCyan else GlassStroke),
         modifier = Modifier.clickable(onClick = onClick)
     ) {
         Text(
             text = label,
-            fontFamily = FontFamily.Monospace,
             fontSize = 10.sp,
             color = if (selected) NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)

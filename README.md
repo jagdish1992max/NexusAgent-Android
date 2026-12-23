@@ -17,6 +17,7 @@ Download the latest APK from [GitHub Releases](https://github.com/jagdish1992max
 - Confirmation before the dedicated call, SMS draft, and WhatsApp draft tools proceed. SMS and WhatsApp accept saved contact names or phone numbers and open drafts; the user reviews and taps Send in the destination app.
 - Managed voice retry backoff and a foreground notification that reports listening, processing, and speech states.
 - Configurable system or Gemini text-to-speech voice.
+- Liquid Glass interface (v1.10): frosted translucent panels, floating glass pill navigation, and a soft glowing backdrop across the chat, modules, and config screens.
 
 ## First-time setup
 

@@ -35,15 +35,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nexus.agent.data.UiStrings
 import com.nexus.agent.ui.theme.CyberCardShape
 import com.nexus.agent.ui.theme.CyberGridBackground
-import com.nexus.agent.ui.theme.CyberGridLine
-import com.nexus.agent.ui.theme.CyberPanel
+import com.nexus.agent.ui.theme.GlassFill
+import com.nexus.agent.ui.theme.GlassStroke
 import com.nexus.agent.ui.theme.CyberSmallShape
 import com.nexus.agent.ui.theme.NeonCyan
 import com.nexus.agent.ui.theme.NeonMagenta
@@ -73,7 +72,6 @@ fun ToolsSetupScreen(
             item {
                 Text(
                     "// SYSTEM_PERMISSIONS & MODULES",
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = NeonCyan
@@ -82,7 +80,7 @@ fun ToolsSetupScreen(
 
             item {
                 Surface(
-                    color = CyberPanel.copy(alpha = 0.94f),
+                    color = GlassFill,
                     shape = CyberCardShape,
                     border = BorderStroke(1.dp, if (accessibilityOk) NeonMatrix else NeonMagenta),
                     modifier = Modifier.fillMaxWidth()
@@ -90,7 +88,6 @@ fun ToolsSetupScreen(
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
                             "[01] ACCESSIBILITY_SERVICE",
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = NeonCyan
@@ -104,7 +101,6 @@ fun ToolsSetupScreen(
                         Text(
                             t(if (accessibilityOk) "STATUS: CONNECTED & READY"
                             else "STATUS: OFFLINE — Enable 'NexusAgent' in Accessibility"),
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             color = if (accessibilityOk) NeonMatrix else NeonMagenta
                         )
@@ -122,7 +118,7 @@ fun ToolsSetupScreen(
                                 shape = CyberSmallShape,
                                 onClick = { showAccessibilityDisclosure = true }
                             ) {
-                                Text(t("Accessibility"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                                Text(t("Accessibility"), fontSize = 11.sp)
                             }
                             OutlinedButton(
                                 shape = CyberSmallShape,
@@ -135,7 +131,7 @@ fun ToolsSetupScreen(
                                     )
                                 }
                             ) {
-                                Text(t("Open App Info"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                                Text(t("Open App Info"), fontSize = 11.sp)
                             }
                         }
                     }
@@ -144,15 +140,14 @@ fun ToolsSetupScreen(
 
             item {
                 Surface(
-                    color = CyberPanel.copy(alpha = 0.94f),
+                    color = GlassFill,
                     shape = CyberCardShape,
-                    border = BorderStroke(1.dp, CyberGridLine),
+                    border = BorderStroke(0.8.dp, GlassStroke),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
                             "[04] BACKGROUND_LISTENING",
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = NeonCyan
@@ -168,15 +163,14 @@ fun ToolsSetupScreen(
 
             item {
                 Surface(
-                    color = CyberPanel.copy(alpha = 0.94f),
+                    color = GlassFill,
                     shape = CyberCardShape,
-                    border = BorderStroke(1.dp, if (overlayOk) NeonCyan else CyberGridLine),
+                    border = BorderStroke(1.dp, if (overlayOk) NeonCyan else GlassStroke),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
                             "[02] FLOATING_JARVIS_ORB & ASSIST",
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = NeonCyan
@@ -185,7 +179,6 @@ fun ToolsSetupScreen(
                         Text(
                             t(if (overlayOk) "STATUS: ALLOWED — Tap Orb anywhere on phone to talk"
                             else "STATUS: DISABLED — Grant overlay permission"),
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             color = if (overlayOk) NeonMatrix else NeonMagenta
                         )
@@ -198,7 +191,6 @@ fun ToolsSetupScreen(
                                 ) {
                                     Text(
                                         t(if (orbActive) "Hide Floating Orb" else "Show Floating Orb"),
-                                        fontFamily = FontFamily.Monospace,
                                         fontSize = 11.sp
                                     )
                                 }
@@ -214,7 +206,7 @@ fun ToolsSetupScreen(
                                         )
                                     }
                                 ) {
-                                    Text(t("Grant Overlay"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                                    Text(t("Grant Overlay"), fontSize = 11.sp)
                                 }
                             }
                             OutlinedButton(
@@ -226,7 +218,7 @@ fun ToolsSetupScreen(
                                     )
                                 }
                             ) {
-                                Text(t("Default Assistant"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                                Text(t("Default Assistant"), fontSize = 11.sp)
                             }
                         }
                     }
@@ -235,15 +227,14 @@ fun ToolsSetupScreen(
 
             item {
                 Surface(
-                    color = CyberPanel.copy(alpha = 0.94f),
+                    color = GlassFill,
                     shape = CyberCardShape,
-                    border = BorderStroke(1.dp, CyberGridLine),
+                    border = BorderStroke(0.8.dp, GlassStroke),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
                             "[03] RUNTIME_PERMISSIONS (MIC / CONTACTS / CALL)",
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = NeonCyan
@@ -253,7 +244,7 @@ fun ToolsSetupScreen(
                             shape = CyberSmallShape,
                             onClick = onRequestAllRuntimePermissions
                         ) {
-                            Text(t("Grant Runtime Permissions"), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                            Text(t("Grant Runtime Permissions"), fontSize = 11.sp)
                         }
                     }
                 }
@@ -267,14 +258,13 @@ fun ToolsSetupScreen(
                 ) {
                     Text(
                         "// AGENT_MEMORY (${memories.size})",
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = NeonMatrix
                     )
                     if (memories.isNotEmpty()) {
                         OutlinedButton(shape = CyberSmallShape, onClick = { viewModel.clearMemories() }) {
-                            Text(t("PURGE"), fontFamily = FontFamily.Monospace, fontSize = 10.sp)
+                            Text(t("PURGE"), fontSize = 10.sp)
                         }
                     }
                 }
@@ -284,7 +274,6 @@ fun ToolsSetupScreen(
                 item {
                     Text(
                         t("> No stored memory entries."),
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -292,9 +281,9 @@ fun ToolsSetupScreen(
             } else {
                 items(memories.entries.toList(), key = { it.key }) { (k, v) ->
                     Surface(
-                        color = CyberPanel.copy(alpha = 0.94f),
+                        color = GlassFill,
                         shape = CyberSmallShape,
-                        border = BorderStroke(1.dp, CyberGridLine),
+                        border = BorderStroke(0.8.dp, GlassStroke),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -305,7 +294,7 @@ fun ToolsSetupScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(k, fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = NeonCyan)
+                                Text(k, fontSize = 11.sp, color = NeonCyan)
                                 Text(v, style = MaterialTheme.typography.bodySmall)
                             }
                             IconButton(onClick = { viewModel.deleteMemory(k) }) {
@@ -320,7 +309,6 @@ fun ToolsSetupScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     "// TOOL_CATALOG (${viewModel.toolSpecs.size})",
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = NeonCyan
@@ -330,9 +318,9 @@ fun ToolsSetupScreen(
             groupedTools.forEach { (category, tools) ->
                 item {
                     Surface(
-                        color = CyberPanel.copy(alpha = 0.94f),
+                        color = GlassFill,
                         shape = CyberCardShape,
-                        border = BorderStroke(1.dp, CyberGridLine),
+                        border = BorderStroke(0.8.dp, GlassStroke),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -341,7 +329,6 @@ fun ToolsSetupScreen(
                         ) {
                             Text(
                                 "[${category.uppercase()}]",
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = NeonMatrix
@@ -349,7 +336,6 @@ fun ToolsSetupScreen(
                             tools.forEach { tool ->
                                 Text(
                                     "> ${tool.name}: ${tool.description}",
-                                    fontFamily = FontFamily.Monospace,
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )

@@ -72,7 +72,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -81,9 +80,12 @@ import com.nexus.agent.agent.AgentStepTrace
 import com.nexus.agent.data.UiStrings
 import com.nexus.agent.ui.theme.CyberCardShape
 import com.nexus.agent.ui.theme.CyberGridBackground
-import com.nexus.agent.ui.theme.CyberGridLine
-import com.nexus.agent.ui.theme.CyberPanel
-import com.nexus.agent.ui.theme.CyberPanelAlt
+import com.nexus.agent.ui.theme.GlassBase
+import com.nexus.agent.ui.theme.GlassFill
+import com.nexus.agent.ui.theme.GlassFillSoft
+import com.nexus.agent.ui.theme.GlassFillStrong
+import com.nexus.agent.ui.theme.GlassPillShape
+import com.nexus.agent.ui.theme.GlassStroke
 import com.nexus.agent.ui.theme.CyberSmallShape
 import com.nexus.agent.ui.theme.NeonAmber
 import com.nexus.agent.ui.theme.NeonCyan
@@ -138,8 +140,8 @@ fun ChatScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             // Top Cyberpunk Telemetry HUD Bar
             Surface(
-                color = CyberPanel.copy(alpha = 0.94f),
-                border = BorderStroke(1.dp, CyberGridLine)
+                color = GlassFillStrong,
+                border = BorderStroke(0.8.dp, GlassStroke)
             ) {
                 Row(
                     modifier = Modifier
@@ -150,8 +152,7 @@ fun ChatScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "// NEXUS_OS v1.9",
-                            fontFamily = FontFamily.Monospace,
+                            text = "// NEXUS_OS v1.10",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = NeonCyan
@@ -166,7 +167,6 @@ fun ChatScreen(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "UI:${if (accessibilityOk) "ONLINE" else "OFF"} • ${config.aiMode.name} • ${config.geminiVoiceName.uppercase()}",
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -264,7 +264,7 @@ fun ChatScreen(
                 pendingApproval?.let { approval ->
                     item(key = "action_approval_${approval.id}") {
                         Surface(
-                            color = CyberPanelAlt,
+                            color = GlassFillStrong,
                             shape = CyberCardShape,
                             border = BorderStroke(2.dp, NeonAmber),
                             modifier = Modifier.fillMaxWidth()
@@ -275,14 +275,12 @@ fun ChatScreen(
                             ) {
                                 Text(
                                     text = t("CONFIRM BEFORE CONTINUING"),
-                                    fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold,
                                     color = NeonAmber
                                 )
                                 Text(approval.title, fontWeight = FontWeight.Bold, color = Color.White)
                                 Text(
                                     approval.detail,
-                                    fontFamily = FontFamily.Monospace,
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -328,16 +326,15 @@ fun ChatScreen(
                         "TORCH ON" to "Flashlight on karo"
                     ).forEach { (label, prompt) ->
                         Surface(
-                            color = CyberPanel,
-                            shape = CyberSmallShape,
-                            border = BorderStroke(1.dp, CyberGridLine),
+                            color = GlassFill,
+                            shape = GlassPillShape,
+                            border = BorderStroke(0.8.dp, GlassStroke),
                             modifier = Modifier.clickable {
                                 if (!isRunning) viewModel.submitTask(prompt)
                             }
                         ) {
                             Text(
                                 text = t(label),
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
                                 color = NeonCyan,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -349,8 +346,8 @@ fun ChatScreen(
 
             // Bottom Cyberpunk Terminal Command Bar
             Surface(
-                color = CyberPanel.copy(alpha = 0.96f),
-                border = BorderStroke(1.dp, CyberGridLine)
+                color = GlassFillStrong,
+                border = BorderStroke(0.8.dp, GlassStroke)
             ) {
                 Row(
                     modifier = Modifier
@@ -382,14 +379,13 @@ fun ChatScreen(
                         shape = CyberSmallShape,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = NeonCyan,
-                            unfocusedBorderColor = CyberGridLine,
-                            focusedContainerColor = CyberPanelAlt,
-                            unfocusedContainerColor = CyberPanelAlt
+                            unfocusedBorderColor = GlassStroke,
+                            focusedContainerColor = GlassFillStrong,
+                            unfocusedContainerColor = GlassFillStrong
                         ),
                         prefix = {
                             Text(
                                 ">_ ",
-                                fontFamily = FontFamily.Monospace,
                                 color = NeonMatrix,
                                 fontWeight = FontWeight.Bold
                             )
@@ -397,7 +393,6 @@ fun ChatScreen(
                         placeholder = {
                             Text(
                                 t("Enter command or speak..."),
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 12.sp
                             )
                         },
@@ -408,7 +403,7 @@ fun ChatScreen(
 
                     Surface(
                         color = if (isRunning) NeonMagenta else NeonCyan,
-                        shape = CyberSmallShape,
+                        shape = GlassPillShape,
                         modifier = Modifier
                             .size(46.dp)
                             .clickable {
@@ -427,7 +422,7 @@ fun ChatScreen(
                             Icon(
                                 imageVector = if (isRunning) Icons.Default.Stop else Icons.AutoMirrored.Filled.Send,
                                 contentDescription = if (isRunning) t("Abort") else t("Execute"),
-                                tint = CyberPanel
+                                tint = GlassBase
                             )
                         }
                     }
@@ -484,7 +479,7 @@ private fun JarvisCoreHudPanel(
     val orbSize = if (compact) 84.dp else 138.dp
 
     Surface(
-        color = CyberPanel.copy(alpha = 0.92f),
+        color = GlassFill,
         shape = CyberCardShape,
         border = BorderStroke(1.dp, coreColor.copy(alpha = 0.55f)),
         modifier = Modifier.fillMaxWidth()
@@ -501,7 +496,6 @@ private fun JarvisCoreHudPanel(
             ) {
                 Text(
                     text = "[JARVIS_CORE]",
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     color = coreColor
                 )
@@ -512,7 +506,6 @@ private fun JarvisCoreHudPanel(
                         isRunning -> "AGENT:EXEC"
                         else -> "SYS:STANDBY"
                     },
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     color = NeonMatrix
                 )
@@ -605,7 +598,6 @@ private fun JarvisCoreHudPanel(
 
             Text(
                 text = telemetryText,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 color = if (hasError) NeonMagenta else coreColor,
@@ -656,9 +648,9 @@ private fun CyberPillButton(
     onClick: () -> Unit
 ) {
     Surface(
-        color = if (filled) accent.copy(alpha = 0.2f) else CyberPanelAlt,
-        shape = CyberSmallShape,
-        border = BorderStroke(1.dp, accent),
+        color = if (filled) accent.copy(alpha = 0.2f) else GlassFillSoft,
+        shape = GlassPillShape,
+        border = BorderStroke(0.8.dp, accent),
         modifier = Modifier.clickable(onClick = onClick)
     ) {
         Row(
@@ -669,7 +661,6 @@ private fun CyberPillButton(
             Spacer(modifier = Modifier.width(5.dp))
             Text(
                 text = label,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 color = accent
@@ -693,7 +684,6 @@ private fun QuickActionCyberGrid(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = "// QUICK_MODULES",
-            fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
             color = NeonMatrix
         )
@@ -721,9 +711,9 @@ private fun QuickTile(
     onRunPrompt: (String) -> Unit
 ) {
     Surface(
-        color = CyberPanel.copy(alpha = 0.92f),
+        color = GlassFill,
         shape = CyberCardShape,
-        border = BorderStroke(1.dp, CyberGridLine),
+        border = BorderStroke(0.8.dp, GlassStroke),
         modifier = modifier.clickable { onRunPrompt(spec.third) }
     ) {
         Row(
@@ -734,7 +724,6 @@ private fun QuickTile(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = spec.first,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -757,7 +746,7 @@ private fun TerminalChatBubble(item: ChatMessageItem) {
         horizontalArrangement = if (item.isUser) Arrangement.End else Arrangement.Start
     ) {
         Surface(
-            color = CyberPanel.copy(alpha = 0.95f),
+            color = GlassFill,
             shape = CyberCardShape,
             border = BorderStroke(1.dp, borderColor.copy(alpha = 0.7f)),
             modifier = Modifier.widthIn(max = 335.dp)
@@ -765,7 +754,6 @@ private fun TerminalChatBubble(item: ChatMessageItem) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
                     text = if (item.isUser) "USER >" else "NEXUS //",
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = borderColor
@@ -780,7 +768,7 @@ private fun TerminalChatBubble(item: ChatMessageItem) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.dp, CyberGridLine, CyberSmallShape)
+                            .border(0.8.dp, GlassStroke, CyberSmallShape)
                             .clickable { expanded = !expanded }
                             .padding(horizontal = 8.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -788,7 +776,6 @@ private fun TerminalChatBubble(item: ChatMessageItem) {
                     ) {
                         Text(
                             text = "[TRACE :: ${item.steps.size} STEPS • ${item.providerUsed.ifBlank { "AGENT" }}]",
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp,
                             color = NeonCyan
                         )
@@ -818,7 +805,7 @@ private fun TerminalChatBubble(item: ChatMessageItem) {
 @Composable
 private fun TerminalExecutionCard(status: String, steps: List<AgentStepTrace>) {
     Surface(
-        color = CyberPanelAlt,
+        color = GlassFillStrong,
         shape = CyberCardShape,
         border = BorderStroke(1.dp, NeonAmber),
         modifier = Modifier.fillMaxWidth()
@@ -833,7 +820,6 @@ private fun TerminalExecutionCard(status: String, steps: List<AgentStepTrace>) {
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "EXEC // ${status.ifBlank { "RUNNING..." }.uppercase()}",
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp,
                     color = NeonAmber,
                     fontWeight = FontWeight.Bold
@@ -850,15 +836,14 @@ private fun TerminalExecutionCard(status: String, steps: List<AgentStepTrace>) {
 @Composable
 private fun StepRow(step: AgentStepTrace) {
     Surface(
-        color = CyberPanel,
+        color = GlassFill,
         shape = CyberSmallShape,
-        border = BorderStroke(1.dp, CyberGridLine),
+        border = BorderStroke(0.8.dp, GlassStroke),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Text(
                 text = "[#${step.stepNumber}] ${step.action}",
-                fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
                 color = NeonCyan,
                 fontWeight = FontWeight.Bold
@@ -866,14 +851,12 @@ private fun StepRow(step: AgentStepTrace) {
             if (step.thought.isNotBlank()) {
                 Text(
                     text = "THINK: ${step.thought}",
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
                 text = "OBS: ${step.observation}",
-                fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
                 color = NeonMatrix
             )

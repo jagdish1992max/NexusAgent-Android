@@ -45,14 +45,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.nexus.agent.agent.AgentRuntime
 import com.nexus.agent.data.UiStrings
 import com.nexus.agent.ui.theme.CyberCardShape
-import com.nexus.agent.ui.theme.CyberPanel
+import com.nexus.agent.ui.theme.GlassFillStrong
+import com.nexus.agent.ui.theme.GlassStrokeBright
 import com.nexus.agent.ui.theme.CyberSmallShape
 import com.nexus.agent.ui.theme.NeonCyan
 import com.nexus.agent.ui.theme.NeonMagenta
@@ -131,9 +131,9 @@ class JarvisVoiceActivity : ComponentActivity() {
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     Surface(
-                        color = CyberPanel,
+                        color = GlassFillStrong,
                         shape = CyberCardShape,
-                        border = BorderStroke(1.dp, NeonCyan),
+                        border = BorderStroke(0.8.dp, GlassStrokeBright),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(10.dp)
@@ -155,7 +155,6 @@ class JarvisVoiceActivity : ComponentActivity() {
                             ) {
                                 Text(
                                     text = "// JARVIS_RX_TERMINAL",
-                                    fontFamily = FontFamily.Monospace,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = NeonCyan
@@ -196,7 +195,6 @@ class JarvisVoiceActivity : ComponentActivity() {
                                     !voiceError.isNullOrBlank() -> "! ${voiceError.orEmpty()}"
                                     else -> t("> TAP MIC TO SPEAK")
                                 },
-                                fontFamily = FontFamily.Monospace,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = if (!voiceError.isNullOrBlank() && !isListening) NeonMagenta else Color.White
                             )
@@ -204,7 +202,7 @@ class JarvisVoiceActivity : ComponentActivity() {
                             Spacer(modifier = Modifier.height(14.dp))
 
                             OutlinedButton(shape = CyberSmallShape, onClick = { launchSystemVoiceDialog() }) {
-                                Text(t("SYSTEM VOICE POPUP"), fontFamily = FontFamily.Monospace)
+                                Text(t("SYSTEM VOICE POPUP"))
                             }
                         }
                     }
