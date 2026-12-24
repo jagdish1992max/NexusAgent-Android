@@ -207,14 +207,14 @@ fun SettingsScreen(viewModel: AgentViewModel) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                "// CORE_CONFIG & VOICE_SYNTH",
+                "Settings",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = NeonCyan
             )
 
             // AI Mode Card
-            CyberSectionCard("[01] AI_ROUTING_MODE") {
+            CyberSectionCard("AI provider") {
                 AiMode.entries.forEach { mode ->
                     Row(
                         modifier = Modifier
@@ -230,7 +230,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
             }
 
             // Gemini Cloud Card
-            CyberSectionCard("[02] GEMINI_CLOUD_BRAIN") {
+            CyberSectionCard("Gemini") {
                 OutlinedTextField(
                     value = geminiKey,
                     onValueChange = { geminiKey = it },
@@ -298,7 +298,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
             }
 
             // Natural AI Voice Card
-            CyberSectionCard("[03] JARVIS_VOICE_SYNTHESIS") {
+            CyberSectionCard("Voice replies") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -474,7 +474,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
             }
 
             // Local / Fallback Endpoint Card
-            CyberSectionCard("[04] LOCAL_FALLBACK (OLLAMA / OAI)") {
+            CyberSectionCard("Local fallback") {
                 OutlinedTextField(
                     value = localUrl,
                     onValueChange = { localUrl = it },
@@ -519,7 +519,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
             }
 
             // Agent Behavior
-            CyberSectionCard("[05] AGENT_EXECUTION") {
+            CyberSectionCard("Agent") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -537,7 +537,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
                 )
             }
 
-            CyberSectionCard("[06] LOCAL_WAKE_WORD") {
+            CyberSectionCard("Wake word") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -618,7 +618,7 @@ fun SettingsScreen(viewModel: AgentViewModel) {
 
             if (savedBanner) {
                 Text(
-                    t("> CONFIGURATION SAVED."),
+                    t("Settings saved."),
                     fontSize = 11.sp,
                     color = NeonMatrix
                 )

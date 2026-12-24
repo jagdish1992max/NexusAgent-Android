@@ -154,7 +154,7 @@ class JarvisVoiceActivity : ComponentActivity() {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "// JARVIS_RX_TERMINAL",
+                                    text = "Jarvis",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = NeonCyan
@@ -190,10 +190,10 @@ class JarvisVoiceActivity : ComponentActivity() {
 
                             Text(
                                 text = when {
-                                    partialText.isNotBlank() -> "> \"$partialText\""
-                                    isListening -> t("> LISTENING // BOLIYE BOSS")
-                                    !voiceError.isNullOrBlank() -> "! ${voiceError.orEmpty()}"
-                                    else -> t("> TAP MIC TO SPEAK")
+                                    partialText.isNotBlank() -> "\"$partialText\""
+                                    isListening -> t("Listening…")
+                                    !voiceError.isNullOrBlank() -> voiceError.orEmpty()
+                                    else -> t("Tap the mic to speak")
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = if (!voiceError.isNullOrBlank() && !isListening) NeonMagenta else Color.White
@@ -202,7 +202,7 @@ class JarvisVoiceActivity : ComponentActivity() {
                             Spacer(modifier = Modifier.height(14.dp))
 
                             OutlinedButton(shape = CyberSmallShape, onClick = { launchSystemVoiceDialog() }) {
-                                Text(t("SYSTEM VOICE POPUP"))
+                                Text(t("Use system voice"))
                             }
                         }
                     }

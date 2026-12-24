@@ -11,8 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -23,10 +21,10 @@ val CyberVoid = GlassBase
 val CyberPanel = GlassFill
 val CyberPanelAlt = GlassFillStrong
 val CyberGridLine = GlassStroke
-val NeonCyan = Color(0xFF6FE9FF)
-val NeonMatrix = Color(0xFF72F2C6)
-val NeonMagenta = Color(0xFFFF79B8)
-val NeonAmber = Color(0xFFFFD479)
+val NeonCyan = Color(0xFF9D8CFF)
+val NeonMatrix = Color(0xFF41D69B)
+val NeonMagenta = Color(0xFFFF7A93)
+val NeonAmber = Color(0xFFFFC25E)
 
 val NexusBg = CyberVoid
 val NexusSurface = CyberPanel
@@ -50,7 +48,7 @@ private val GlassTypography = Typography(
 
 private val GlassColors = darkColorScheme(
     primary = NeonCyan,
-    onPrimary = Color(0xFF04222B),
+    onPrimary = Color.White,
     secondary = NeonMatrix,
     onSecondary = Color(0xFF05261C),
     tertiary = NeonAmber,
@@ -74,7 +72,7 @@ fun NexusAgentTheme(content: @Composable () -> Unit) {
     )
 }
 
-/** Soft liquid-glass atmosphere: deep dark base with diffused cyan/indigo/magenta light pools. */
+/** Premium dark backdrop: deep navy base with soft violet and mint light pools. */
 @Composable
 fun CyberGridBackground(
     modifier: Modifier = Modifier,
@@ -85,18 +83,18 @@ fun CyberGridBackground(
             drawRect(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF0A0F1A),
-                        Color(0xFF070910),
-                        Color(0xFF0C0A16)
+                        Color(0xFF0A0F1E),
+                        Color(0xFF080A14),
+                        Color(0xFF0D0B1C)
                     )
                 )
             )
             val w = size.width
             val h = size.height
             val glows = listOf(
-                Triple(Offset(w * 0.16f, h * 0.12f), 0.44f * w.coerceAtMost(h), Color(0x334CB8FF)),
-                Triple(Offset(w * 0.88f, h * 0.30f), 0.38f * w.coerceAtMost(h), Color(0x2E8B5CFF)),
-                Triple(Offset(w * 0.35f, h * 0.86f), 0.50f * w.coerceAtMost(h), Color(0x2458D6FF))
+                Triple(Offset(w * 0.18f, h * 0.10f), 0.55f * w.coerceAtMost(h), Color(0x1E9D8CFF)),
+                Triple(Offset(w * 0.90f, h * 0.82f), 0.50f * w.coerceAtMost(h), Color(0x1441D69B)),
+                Triple(Offset(w * 0.30f, h * 0.95f), 0.45f * w.coerceAtMost(h), Color(0x0F9D8CFF))
             )
             glows.forEach { (center, radius, color) ->
                 drawCircle(
@@ -109,13 +107,6 @@ fun CyberGridBackground(
                     center = center
                 )
             }
-            // delicate ambient rings echoing refracted glass
-            drawCircle(
-                color = Color(0x10FFFFFF),
-                radius = 0.62f * w.coerceAtMost(h),
-                center = Offset(w * 0.5f, h * 0.42f),
-                style = Stroke(width = 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 10f)))
-            )
         }
         content()
     }

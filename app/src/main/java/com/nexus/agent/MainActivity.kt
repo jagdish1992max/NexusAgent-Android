@@ -53,11 +53,9 @@ import com.nexus.agent.ui.SettingsScreen
 import com.nexus.agent.ui.ToolsSetupScreen
 import com.nexus.agent.ui.theme.GlassBase
 import com.nexus.agent.ui.theme.GlassFill
-import com.nexus.agent.ui.theme.GlassFillStrong
-import com.nexus.agent.ui.theme.GlassInk
 import com.nexus.agent.ui.theme.GlassInkMuted
 import com.nexus.agent.ui.theme.GlassPillShape
-import com.nexus.agent.ui.theme.GlassStrokeBright
+import com.nexus.agent.ui.theme.GlassStroke
 import com.nexus.agent.ui.theme.NeonCyan
 import com.nexus.agent.ui.theme.NexusAgentTheme
 import com.nexus.agent.ui.theme.glassFinish
@@ -186,7 +184,7 @@ private fun NexusAgentRoot(
                 Surface(
                     shape = GlassPillShape,
                     color = Color.Transparent,
-                    border = BorderStroke(0.8.dp, GlassStrokeBright),
+                    border = BorderStroke(0.8.dp, GlassStroke),
                     shadowElevation = 14.dp,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -210,7 +208,7 @@ private fun NexusAgentRoot(
                                     .weight(1f)
                                     .clickable { selectedTab = index }
                                     .background(
-                                        if (active) GlassFillStrong else Color.Transparent,
+                                        if (active) NeonCyan else Color.Transparent,
                                         GlassPillShape
                                     )
                                     .padding(vertical = 8.dp),
@@ -219,13 +217,13 @@ private fun NexusAgentRoot(
                                 Icon(
                                     icon,
                                     contentDescription = label,
-                                    tint = if (active) NeonCyan else GlassInkMuted,
+                                    tint = if (active) Color.White else GlassInkMuted,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
                                     label,
                                     fontSize = 10.sp,
-                                    color = if (active) GlassInk else GlassInkMuted,
+                                    color = if (active) Color.White else GlassInkMuted,
                                     maxLines = 1
                                 )
                             }

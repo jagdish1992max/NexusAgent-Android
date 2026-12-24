@@ -71,7 +71,7 @@ fun ToolsSetupScreen(
         ) {
             item {
                 Text(
-                    "// SYSTEM_PERMISSIONS & MODULES",
+                    "Permissions & modules",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = NeonCyan
@@ -87,7 +87,7 @@ fun ToolsSetupScreen(
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            "[01] ACCESSIBILITY_SERVICE",
+                            "Accessibility",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = NeonCyan
@@ -147,7 +147,7 @@ fun ToolsSetupScreen(
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            "[04] BACKGROUND_LISTENING",
+                            "Background listening",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = NeonCyan
@@ -170,7 +170,7 @@ fun ToolsSetupScreen(
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            "[02] FLOATING_JARVIS_ORB & ASSIST",
+                            "Floating Jarvis orb",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = NeonCyan
@@ -234,7 +234,7 @@ fun ToolsSetupScreen(
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            "[03] RUNTIME_PERMISSIONS (MIC / CONTACTS / CALL)",
+                            "App permissions",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = NeonCyan
@@ -257,7 +257,7 @@ fun ToolsSetupScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "// AGENT_MEMORY (${memories.size})",
+                        "Agent memory (${memories.size})",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = NeonMatrix
@@ -273,7 +273,7 @@ fun ToolsSetupScreen(
             if (memories.isEmpty()) {
                 item {
                     Text(
-                        t("> No stored memory entries."),
+                        t("No memories saved yet."),
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -308,7 +308,7 @@ fun ToolsSetupScreen(
             item {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    "// TOOL_CATALOG (${viewModel.toolSpecs.size})",
+                    "Available tools (${viewModel.toolSpecs.size})",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = NeonCyan
@@ -328,14 +328,14 @@ fun ToolsSetupScreen(
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Text(
-                                "[${category.uppercase()}]",
+                                category.uppercase(),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = NeonMatrix
                             )
                             tools.forEach { tool ->
                                 Text(
-                                    "> ${tool.name}: ${tool.description}",
+                                    "${tool.name} — ${tool.description}",
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )

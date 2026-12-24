@@ -17,19 +17,19 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** iOS-style liquid glass palette over a dark atmospheric backdrop. */
-val GlassBase = Color(0xFF07090F)
-val GlassFill = Color(0x991D2433)
-val GlassFillStrong = Color(0xC21A2130)
-val GlassFillSoft = Color(0x661E2636)
-val GlassStroke = Color(0x3DFFFFFF)
-val GlassStrokeBright = Color(0x66FFFFFF)
-val GlassHighlight = Color(0x2EFFFFFF)
-val GlassInk = Color(0xFFF2F6FF)
-val GlassInkMuted = Color(0xFF9EADC7)
+/** Premium dark palette: solid elevated surfaces on a deep navy base. (Glass* names kept as legacy aliases.) */
+val GlassBase = Color(0xFF080B14)
+val GlassFill = Color(0xFF141B2E)
+val GlassFillStrong = Color(0xFF1A2338)
+val GlassFillSoft = Color(0xFF232E4D)
+val GlassStroke = Color(0xFF26304D)
+val GlassStrokeBright = Color(0xFF3D4A6E)
+val GlassHighlight = Color(0x14FFFFFF)
+val GlassInk = Color(0xFFF4F6FF)
+val GlassInkMuted = Color(0xFF9AA6C4)
 
-val GlassCardShape = RoundedCornerShape(24.dp)
-val GlassSmallShape = RoundedCornerShape(16.dp)
+val GlassCardShape = RoundedCornerShape(20.dp)
+val GlassSmallShape = RoundedCornerShape(14.dp)
 val GlassPillShape = RoundedCornerShape(999.dp)
 
 /**
@@ -43,10 +43,7 @@ fun Modifier.glassFinish(
     showHighlight: Boolean = true
 ): Modifier = this.drawBehind {
     val brush = Brush.verticalGradient(
-        colors = listOf(
-            tint.copy(alpha = (tint.alpha * 1.25f).coerceAtMost(1f)),
-            tint.copy(alpha = (tint.alpha * 0.72f).coerceAtMost(1f))
-        )
+        colors = listOf(tint, tint.copy(alpha = 0.92f))
     )
     val inset = 0.5.dp.toPx()
     androidx.compose.ui.graphics.Path().apply {
@@ -104,8 +101,8 @@ fun GlassCard(
 
 @Composable
 fun GlassButtonColors() = ButtonDefaults.buttonColors(
-    containerColor = GlassFillStrong,
-    contentColor = GlassInk
+    containerColor = NeonCyan,
+    contentColor = Color.White
 )
 
 /** Convenience for small inset glass panels (pills, chips, badges). */

@@ -27,7 +27,7 @@ class UiLocalizationTest {
         assertEquals("स्वीकार करें", hindi("APPROVE"))
         assertEquals("सेटिंग्स सहेजें", hindi("SAVE CONFIGURATION"))
         // Technical identifiers stay in English even when Hindi is selected.
-        assertEquals("// NEXUS_OS v1.10", hindi("// NEXUS_OS v1.10"))
+        assertEquals("Nexus Agent", hindi("Nexus Agent"))
 
         val punjabi = UiStrings.translator("pa", "en-IN")
         assertEquals("ਮਨਜ਼ੂਰ ਕਰੋ", punjabi("APPROVE"))

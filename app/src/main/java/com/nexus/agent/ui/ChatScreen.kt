@@ -80,7 +80,6 @@ import com.nexus.agent.agent.AgentStepTrace
 import com.nexus.agent.data.UiStrings
 import com.nexus.agent.ui.theme.CyberCardShape
 import com.nexus.agent.ui.theme.CyberGridBackground
-import com.nexus.agent.ui.theme.GlassBase
 import com.nexus.agent.ui.theme.GlassFill
 import com.nexus.agent.ui.theme.GlassFillSoft
 import com.nexus.agent.ui.theme.GlassFillStrong
@@ -152,7 +151,7 @@ fun ChatScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "// NEXUS_OS v1.10",
+                            text = "Nexus Agent",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = NeonCyan
@@ -166,7 +165,7 @@ fun ChatScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "UI:${if (accessibilityOk) "ONLINE" else "OFF"} • ${config.aiMode.name} • ${config.geminiVoiceName.uppercase()}",
+                                text = "${if (accessibilityOk) "Ready" else "Accessibility off"} • ${config.aiMode.name} • ${config.geminiVoiceName.uppercase()}",
                                 fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -217,14 +216,14 @@ fun ChatScreen(
                         compact = messages.size > 2,
                         tr = t,
                         telemetryText = when {
-                            wakeWordListening -> "> LOCAL WAKE WORD ARMED // SAY ‘$wakePhraseLabel’"
-                            isListening && partialVoice.isNotBlank() -> "> \"$partialVoice\""
-                            isListening -> t("> LISTENING // BOLIYE BOSS...")
-                            !ttsStatus.isNullOrBlank() -> "> ${ttsStatus.orEmpty().uppercase()}"
-                            isRunning -> "> ${liveStatus.ifBlank { "EXECUTING..." }.uppercase()}"
-                            !voiceError.isNullOrBlank() -> "! ${voiceError.orEmpty()}"
-                            jarvisLoopActive -> "> JARVIS LOOP ARMED // READY"
-                            else -> "> TAP CORE ORB TO ENGAGE JARVIS"
+                            wakeWordListening -> "Wake word ready — say ‘$wakePhraseLabel’"
+                            isListening && partialVoice.isNotBlank() -> "\"$partialVoice\""
+                            isListening -> t("Listening…")
+                            !ttsStatus.isNullOrBlank() -> ttsStatus.orEmpty()
+                            isRunning -> liveStatus.ifBlank { "Working…" }
+                            !voiceError.isNullOrBlank() -> voiceError.orEmpty()
+                            jarvisLoopActive -> "Voice loop on — ready"
+                            else -> "Tap the orb to talk to Jarvis"
                         },
                         hasError = !voiceError.isNullOrBlank() && !isListening && !wakeWordListening && !isRunning,
                         onCoreTap = {
@@ -383,13 +382,6 @@ fun ChatScreen(
                             focusedContainerColor = GlassFillStrong,
                             unfocusedContainerColor = GlassFillStrong
                         ),
-                        prefix = {
-                            Text(
-                                ">_ ",
-                                color = NeonMatrix,
-                                fontWeight = FontWeight.Bold
-                            )
-                        },
                         placeholder = {
                             Text(
                                 t("Enter command or speak..."),
@@ -422,7 +414,7 @@ fun ChatScreen(
                             Icon(
                                 imageVector = if (isRunning) Icons.Default.Stop else Icons.AutoMirrored.Filled.Send,
                                 contentDescription = if (isRunning) t("Abort") else t("Execute"),
-                                tint = GlassBase
+                                tint = Color.White
                             )
                         }
                     }
@@ -495,16 +487,16 @@ private fun JarvisCoreHudPanel(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "[JARVIS_CORE]",
+                    text = "Jarvis",
                     fontSize = 10.sp,
                     color = coreColor
                 )
                 Text(
                     text = when {
-                        isListening -> "AUDIO:RX"
-                        isSpeaking -> "AUDIO:TX"
-                        isRunning -> "AGENT:EXEC"
-                        else -> "SYS:STANDBY"
+                        isListening -> tr("Listening")
+                        isSpeaking -> tr("Speaking")
+                        isRunning -> tr("Working")
+                        else -> tr("Ready")
                     },
                     fontSize = 10.sp,
                     color = NeonMatrix
@@ -683,7 +675,7 @@ private fun QuickActionCyberGrid(
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = "// QUICK_MODULES",
+            text = tr("Quick actions"),
             fontSize = 11.sp,
             color = NeonMatrix
         )
@@ -746,17 +738,17 @@ private fun TerminalChatBubble(item: ChatMessageItem) {
         horizontalArrangement = if (item.isUser) Arrangement.End else Arrangement.Start
     ) {
         Surface(
-            color = GlassFill,
+            color = if (item.isUser) NeonCyan else GlassFill,
             shape = CyberCardShape,
-            border = BorderStroke(1.dp, borderColor.copy(alpha = 0.7f)),
+            border = BorderStroke(0.8.dp, if (item.isUser) NeonCyan else GlassStroke),
             modifier = Modifier.widthIn(max = 335.dp)
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
-                    text = if (item.isUser) "USER >" else "NEXUS //",
+                    text = if (item.isUser) "You" else "Nexus Agent",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    color = borderColor
+                    color = if (item.isUser) Color.White else borderColor
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -775,7 +767,7 @@ private fun TerminalChatBubble(item: ChatMessageItem) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "[TRACE :: ${item.steps.size} STEPS • ${item.providerUsed.ifBlank { "AGENT" }}]",
+                            text = "${item.steps.size} steps • ${item.providerUsed.ifBlank { "Agent" }}",
                             fontSize = 10.sp,
                             color = NeonCyan
                         )
@@ -819,7 +811,7 @@ private fun TerminalExecutionCard(status: String, steps: List<AgentStepTrace>) {
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "EXEC // ${status.ifBlank { "RUNNING..." }.uppercase()}",
+                    text = "${status.ifBlank { "Working…" }}",
                     fontSize = 11.sp,
                     color = NeonAmber,
                     fontWeight = FontWeight.Bold
@@ -843,20 +835,20 @@ private fun StepRow(step: AgentStepTrace) {
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Text(
-                text = "[#${step.stepNumber}] ${step.action}",
+                text = "Step ${step.stepNumber} · ${step.action}",
                 fontSize = 10.sp,
                 color = NeonCyan,
                 fontWeight = FontWeight.Bold
             )
             if (step.thought.isNotBlank()) {
                 Text(
-                    text = "THINK: ${step.thought}",
+                    text = "Thought: ${step.thought}",
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
-                text = "OBS: ${step.observation}",
+                text = "Result: ${step.observation}",
                 fontSize = 10.sp,
                 color = NeonMatrix
             )
