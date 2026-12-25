@@ -39,6 +39,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -61,6 +62,7 @@ import com.nexus.agent.ui.theme.GlassFillSoft
 import com.nexus.agent.ui.theme.GlassFillStrong
 import com.nexus.agent.ui.theme.GlassPillShape
 import com.nexus.agent.ui.theme.GlassStroke
+import com.nexus.agent.ui.theme.glassFinish
 import com.nexus.agent.ui.theme.NeonCyan
 import com.nexus.agent.ui.theme.NeonMatrix
 import kotlinx.coroutines.Dispatchers
@@ -661,10 +663,12 @@ private fun CyberTagChip(
     onClick: () -> Unit
 ) {
     Surface(
-        color = if (selected) NeonCyan.copy(alpha = 0.20f) else GlassFillSoft,
+        color = Color.Transparent,
         shape = GlassPillShape,
         border = BorderStroke(0.8.dp, if (selected) NeonCyan else GlassStroke),
+        shadowElevation = 6.dp,
         modifier = Modifier.clickable(onClick = onClick)
+            .glassFinish(shape = GlassPillShape, tint = if (selected) NeonCyan.copy(alpha = 0.38f) else GlassFillSoft)
     ) {
         Text(
             text = label,

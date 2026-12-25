@@ -55,6 +55,7 @@ import com.nexus.agent.ui.theme.GlassFillStrong
 import com.nexus.agent.ui.theme.GlassStrokeBright
 import com.nexus.agent.ui.theme.CyberSmallShape
 import com.nexus.agent.ui.theme.NeonCyan
+import com.nexus.agent.ui.theme.glassFinish
 import com.nexus.agent.ui.theme.NeonMagenta
 import com.nexus.agent.ui.theme.NexusAgentTheme
 
@@ -131,12 +132,14 @@ class JarvisVoiceActivity : ComponentActivity() {
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     Surface(
-                        color = GlassFillStrong,
+                        color = Color.Transparent,
                         shape = CyberCardShape,
                         border = BorderStroke(0.8.dp, GlassStrokeBright),
+                        shadowElevation = 16.dp,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(10.dp)
+                            .glassFinish(shape = CyberCardShape, tint = GlassFillStrong)
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null

@@ -12,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -208,7 +209,12 @@ private fun NexusAgentRoot(
                                     .weight(1f)
                                     .clickable { selectedTab = index }
                                     .background(
-                                        if (active) NeonCyan else Color.Transparent,
+                                        if (active) NeonCyan.copy(alpha = 0.92f) else Color.Transparent,
+                                        GlassPillShape
+                                    )
+                                    .border(
+                                        0.8.dp,
+                                        if (active) Color.White.copy(alpha = 0.50f) else Color.Transparent,
                                         GlassPillShape
                                     )
                                     .padding(vertical = 8.dp),

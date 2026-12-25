@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,6 +44,7 @@ import com.nexus.agent.ui.theme.CyberCardShape
 import com.nexus.agent.ui.theme.CyberGridBackground
 import com.nexus.agent.ui.theme.GlassFill
 import com.nexus.agent.ui.theme.GlassStroke
+import com.nexus.agent.ui.theme.glassFinish
 import com.nexus.agent.ui.theme.CyberSmallShape
 import com.nexus.agent.ui.theme.NeonCyan
 import com.nexus.agent.ui.theme.NeonMagenta
@@ -80,10 +82,12 @@ fun ToolsSetupScreen(
 
             item {
                 Surface(
-                    color = GlassFill,
+                    color = Color.Transparent,
                     shape = CyberCardShape,
                     border = BorderStroke(1.dp, if (accessibilityOk) NeonMatrix else NeonMagenta),
+                    shadowElevation = 12.dp,
                     modifier = Modifier.fillMaxWidth()
+                        .glassFinish(shape = CyberCardShape, tint = GlassFill)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
@@ -140,10 +144,12 @@ fun ToolsSetupScreen(
 
             item {
                 Surface(
-                    color = GlassFill,
+                    color = Color.Transparent,
                     shape = CyberCardShape,
                     border = BorderStroke(0.8.dp, GlassStroke),
+                    shadowElevation = 10.dp,
                     modifier = Modifier.fillMaxWidth()
+                        .glassFinish(shape = CyberCardShape, tint = GlassFill)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
@@ -163,10 +169,12 @@ fun ToolsSetupScreen(
 
             item {
                 Surface(
-                    color = GlassFill,
+                    color = Color.Transparent,
                     shape = CyberCardShape,
                     border = BorderStroke(1.dp, if (overlayOk) NeonCyan else GlassStroke),
+                    shadowElevation = 12.dp,
                     modifier = Modifier.fillMaxWidth()
+                        .glassFinish(shape = CyberCardShape, tint = GlassFill)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
@@ -227,10 +235,12 @@ fun ToolsSetupScreen(
 
             item {
                 Surface(
-                    color = GlassFill,
+                    color = Color.Transparent,
                     shape = CyberCardShape,
                     border = BorderStroke(0.8.dp, GlassStroke),
+                    shadowElevation = 10.dp,
                     modifier = Modifier.fillMaxWidth()
+                        .glassFinish(shape = CyberCardShape, tint = GlassFill)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
@@ -281,10 +291,12 @@ fun ToolsSetupScreen(
             } else {
                 items(memories.entries.toList(), key = { it.key }) { (k, v) ->
                     Surface(
-                        color = GlassFill,
+                        color = Color.Transparent,
                         shape = CyberSmallShape,
                         border = BorderStroke(0.8.dp, GlassStroke),
+                        shadowElevation = 8.dp,
                         modifier = Modifier.fillMaxWidth()
+                            .glassFinish(shape = CyberSmallShape, tint = GlassFill)
                     ) {
                         Row(
                             modifier = Modifier
@@ -318,10 +330,12 @@ fun ToolsSetupScreen(
             groupedTools.forEach { (category, tools) ->
                 item {
                     Surface(
-                        color = GlassFill,
+                        color = Color.Transparent,
                         shape = CyberCardShape,
                         border = BorderStroke(0.8.dp, GlassStroke),
+                        shadowElevation = 10.dp,
                         modifier = Modifier.fillMaxWidth()
+                            .glassFinish(shape = CyberCardShape, tint = GlassFill)
                     ) {
                         Column(
                             modifier = Modifier.padding(14.dp),

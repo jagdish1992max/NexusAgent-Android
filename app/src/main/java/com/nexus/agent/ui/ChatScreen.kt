@@ -85,6 +85,7 @@ import com.nexus.agent.ui.theme.GlassFillSoft
 import com.nexus.agent.ui.theme.GlassFillStrong
 import com.nexus.agent.ui.theme.GlassPillShape
 import com.nexus.agent.ui.theme.GlassStroke
+import com.nexus.agent.ui.theme.glassFinish
 import com.nexus.agent.ui.theme.CyberSmallShape
 import com.nexus.agent.ui.theme.NeonAmber
 import com.nexus.agent.ui.theme.NeonCyan
@@ -139,8 +140,13 @@ fun ChatScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             // Top Cyberpunk Telemetry HUD Bar
             Surface(
-                color = GlassFillStrong,
-                border = BorderStroke(0.8.dp, GlassStroke)
+                color = Color.Transparent,
+                border = BorderStroke(0.8.dp, GlassStroke),
+                shadowElevation = 10.dp,
+                modifier = Modifier.glassFinish(
+                    shape = androidx.compose.ui.graphics.RectangleShape,
+                    tint = GlassFillStrong
+                )
             ) {
                 Row(
                     modifier = Modifier
@@ -263,10 +269,12 @@ fun ChatScreen(
                 pendingApproval?.let { approval ->
                     item(key = "action_approval_${approval.id}") {
                         Surface(
-                            color = GlassFillStrong,
+                            color = Color.Transparent,
                             shape = CyberCardShape,
                             border = BorderStroke(2.dp, NeonAmber),
+                            shadowElevation = 12.dp,
                             modifier = Modifier.fillMaxWidth()
+                                .glassFinish(shape = CyberCardShape, tint = GlassFillStrong)
                         ) {
                             Column(
                                 modifier = Modifier.padding(14.dp),
@@ -325,12 +333,13 @@ fun ChatScreen(
                         "TORCH ON" to "Flashlight on karo"
                     ).forEach { (label, prompt) ->
                         Surface(
-                            color = GlassFill,
+                            color = Color.Transparent,
                             shape = GlassPillShape,
                             border = BorderStroke(0.8.dp, GlassStroke),
+                            shadowElevation = 6.dp,
                             modifier = Modifier.clickable {
                                 if (!isRunning) viewModel.submitTask(prompt)
-                            }
+                            }.glassFinish(shape = GlassPillShape, tint = GlassFill)
                         ) {
                             Text(
                                 text = t(label),
@@ -345,8 +354,13 @@ fun ChatScreen(
 
             // Bottom Cyberpunk Terminal Command Bar
             Surface(
-                color = GlassFillStrong,
-                border = BorderStroke(0.8.dp, GlassStroke)
+                color = Color.Transparent,
+                border = BorderStroke(0.8.dp, GlassStroke),
+                shadowElevation = 10.dp,
+                modifier = Modifier.glassFinish(
+                    shape = androidx.compose.ui.graphics.RectangleShape,
+                    tint = GlassFillStrong
+                )
             ) {
                 Row(
                     modifier = Modifier
@@ -394,10 +408,12 @@ fun ChatScreen(
                     Spacer(modifier = Modifier.width(8.dp))
 
                     Surface(
-                        color = if (isRunning) NeonMagenta else NeonCyan,
+                        color = Color.Transparent,
                         shape = GlassPillShape,
+                        shadowElevation = 8.dp,
                         modifier = Modifier
                             .size(46.dp)
+                            .glassFinish(shape = GlassPillShape, tint = if (isRunning) NeonMagenta else NeonCyan)
                             .clickable {
                                 if (isRunning) {
                                     viewModel.stopCurrentTask()
@@ -471,10 +487,12 @@ private fun JarvisCoreHudPanel(
     val orbSize = if (compact) 84.dp else 138.dp
 
     Surface(
-        color = GlassFill,
+        color = Color.Transparent,
         shape = CyberCardShape,
         border = BorderStroke(1.dp, coreColor.copy(alpha = 0.55f)),
+        shadowElevation = 14.dp,
         modifier = Modifier.fillMaxWidth()
+            .glassFinish(shape = CyberCardShape, tint = GlassFill)
     ) {
         Column(
             modifier = Modifier
@@ -640,10 +658,12 @@ private fun CyberPillButton(
     onClick: () -> Unit
 ) {
     Surface(
-        color = if (filled) accent.copy(alpha = 0.2f) else GlassFillSoft,
+        color = Color.Transparent,
         shape = GlassPillShape,
         border = BorderStroke(0.8.dp, accent),
+        shadowElevation = 6.dp,
         modifier = Modifier.clickable(onClick = onClick)
+            .glassFinish(shape = GlassPillShape, tint = if (filled) accent.copy(alpha = 0.38f) else GlassFillSoft)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -703,10 +723,12 @@ private fun QuickTile(
     onRunPrompt: (String) -> Unit
 ) {
     Surface(
-        color = GlassFill,
+        color = Color.Transparent,
         shape = CyberCardShape,
         border = BorderStroke(0.8.dp, GlassStroke),
+        shadowElevation = 10.dp,
         modifier = modifier.clickable { onRunPrompt(spec.third) }
+            .glassFinish(shape = CyberCardShape, tint = GlassFill)
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -738,10 +760,12 @@ private fun TerminalChatBubble(item: ChatMessageItem) {
         horizontalArrangement = if (item.isUser) Arrangement.End else Arrangement.Start
     ) {
         Surface(
-            color = if (item.isUser) NeonCyan else GlassFill,
+            color = Color.Transparent,
             shape = CyberCardShape,
-            border = BorderStroke(0.8.dp, if (item.isUser) NeonCyan else GlassStroke),
+            border = BorderStroke(0.8.dp, if (item.isUser) Color.White.copy(alpha = 0.45f) else GlassStroke),
+            shadowElevation = 10.dp,
             modifier = Modifier.widthIn(max = 335.dp)
+                .glassFinish(shape = CyberCardShape, tint = if (item.isUser) NeonCyan else GlassFill)
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
@@ -797,10 +821,12 @@ private fun TerminalChatBubble(item: ChatMessageItem) {
 @Composable
 private fun TerminalExecutionCard(status: String, steps: List<AgentStepTrace>) {
     Surface(
-        color = GlassFillStrong,
+        color = Color.Transparent,
         shape = CyberCardShape,
         border = BorderStroke(1.dp, NeonAmber),
+        shadowElevation = 12.dp,
         modifier = Modifier.fillMaxWidth()
+            .glassFinish(shape = CyberCardShape, tint = GlassFillStrong)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -828,10 +854,12 @@ private fun TerminalExecutionCard(status: String, steps: List<AgentStepTrace>) {
 @Composable
 private fun StepRow(step: AgentStepTrace) {
     Surface(
-        color = GlassFill,
+        color = Color.Transparent,
         shape = CyberSmallShape,
         border = BorderStroke(0.8.dp, GlassStroke),
+        shadowElevation = 8.dp,
         modifier = Modifier.fillMaxWidth()
+            .glassFinish(shape = CyberSmallShape, tint = GlassFill)
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Text(
