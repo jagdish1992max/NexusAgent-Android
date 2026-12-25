@@ -17,7 +17,7 @@ Download the latest APK from [GitHub Releases](https://github.com/jagdish1992max
 - Confirmation before the dedicated call, SMS draft, and WhatsApp draft tools proceed. SMS and WhatsApp accept saved contact names or phone numbers and open drafts; the user reviews and taps Send in the destination app.
 - Managed voice retry backoff and a foreground notification that reports listening, processing, and speech states.
 - Configurable system or Gemini text-to-speech voice.
-- Dark Liquid Glass interface (v1.12): iOS-style translucent glass panels with specular highlights over a slowly drifting violet/blue/magenta aurora backdrop, floating glass pill navigation, soft violet accent, rounded glass chat bubbles, and plain-language labels across the chat, modules, and config screens.
+- Minimal orb home + Dark Liquid Glass interface (v1.13): the home screen is just a rotating dotted-sphere orb on black with a small status line and a quiet "settings" link; chat, modules, and config live inside Settings behind a glass segmented pill. Inside, screens keep the dark liquid-glass look — translucent panels with specular highlights over a slowly drifting aurora backdrop, soft violet accent, and rounded glass chat bubbles.
 
 ## First-time setup
 
